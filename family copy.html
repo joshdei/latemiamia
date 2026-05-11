@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Family Tree – Lake Miamia</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f0c07;--panel:#1a1508;--text:#f0e6cc;--muted:#b8a87a;
+  --line:#4a3a18;--accent:#c8901a;--gold:#d4a843;--green:#4a8c2a;
+  --cream:#f5e8c0;--radius:18px;--radius2:12px;
+  --font:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font);
+  background:
+    radial-gradient(ellipse 900px 600px at 15% 5%,rgba(100,65,10,.55),transparent 65%),
+    radial-gradient(ellipse 700px 500px at 85% 15%,rgba(40,80,15,.4),transparent 60%),
+    radial-gradient(ellipse 600px 400px at 50% 90%,rgba(80,40,5,.45),transparent 55%),
+    var(--bg);
+  color:var(--text);min-height:100vh;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23c8901a' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");
+}
+*{position:relative;z-index:1}
+header{
+  position:sticky;top:0;z-index:20;
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  background:rgba(15,12,7,.9);
+  border-bottom:1px solid rgba(200,144,26,.25);
+  box-shadow:0 2px 24px rgba(0,0,0,.5);
+}
+.wrap{max-width:1400px;margin:0 auto;padding:0 18px}
+.hdr-inner{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;padding:14px 0}
+.hdr-title h1{
+  font-size:clamp(1.2rem,4vw,1.75rem);font-weight:800;letter-spacing:-.5px;
+  background:linear-gradient(120deg,#f5d98a 0%,#d4a843 35%,#c8901a 60%,#5e9e3a 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  display:flex;align-items:center;gap:10px;
+}
+.hdr-title .sub{margin-top:4px;font-size:clamp(11px,2vw,13px);color:var(--muted);line-height:1.5;max-width:680px}
+.hdr-controls{display:flex;flex-direction:column;gap:8px;min-width:290px}
+.search-row{display:flex;gap:8px;align-items:center}
+.search-box{
+  flex:1;display:flex;align-items:center;gap:8px;padding:9px 12px;
+  border-radius:var(--radius2);background:rgba(26,21,8,.9);
+  border:1px solid rgba(200,144,26,.35);transition:border-color .2s,box-shadow .2s;
+}
+.search-box:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,168,67,.18)}
+.search-box i{color:var(--muted);font-size:16px;flex-shrink:0}
+.search-box input{background:transparent;border:0;outline:0;color:var(--text);font-size:13px;width:100%}
+.search-box input::placeholder{color:rgba(184,168,122,.5)}
+.btn-row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+button.btn{
+  border:1px solid rgba(200,144,26,.4);cursor:pointer;padding:7px 14px;
+  border-radius:30px;color:var(--cream);background:linear-gradient(135deg,rgba(42,30,8,.95),rgba(58,42,12,.95));
+  font-size:12px;font-weight:600;transition:all .18s;letter-spacing:.3px;
+  display:flex;align-items:center;gap:5px;white-space:nowrap;min-height:36px;
+}
+button.btn:hover{background:linear-gradient(135deg,rgba(70,50,10,1),rgba(90,64,14,1));border-color:var(--gold);box-shadow:0 3px 12px rgba(200,144,26,.25);transform:translateY(-1px)}
+button.btn.primary{background:linear-gradient(135deg,rgba(90,60,8,.9),rgba(120,80,10,.9));border-color:rgba(212,168,67,.6);color:var(--gold)}
+button.btn.primary:hover{background:linear-gradient(135deg,rgba(110,75,10,1),rgba(145,98,12,1))}
+button.btn.green-btn{background:linear-gradient(135deg,rgba(20,50,8,.9),rgba(30,70,12,.9));border-color:rgba(94,158,58,.5);color:rgba(150,220,90,.9)}
+.badge{font-size:11px;padding:4px 11px;border-radius:30px;background:rgba(40,30,8,.9);border:1px solid rgba(200,144,26,.3);color:var(--muted);white-space:nowrap;align-self:center}
+main{padding:18px 0 50px}
+.grid{display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start}
+@media(max-width:1020px){.grid{grid-template-columns:1fr}}
+.panel{background:rgba(22,17,6,.82);border:1px solid rgba(200,144,26,.22);border-radius:var(--radius);backdrop-filter:blur(6px);overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.5),inset 0 1px 0 rgba(212,168,67,.1)}
+.panel-head{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(180deg,rgba(35,25,6,.98),rgba(24,18,5,.92));border-bottom:1px solid rgba(200,144,26,.2)}
+.panel-head h2{font-size:13px;font-weight:700;color:var(--gold);display:flex;align-items:center;gap:7px}
+.tree-scroll{overflow-x:auto;padding:16px 12px 24px;-webkit-overflow-scrolling:touch}
+.tree-root>ul{padding-left:0}
+.tree-root ul{list-style:none;padding-left:26px;margin:4px 0;position:relative}
+.tree-root ul::before{content:'';position:absolute;left:10px;top:0;bottom:20px;width:2px;background:linear-gradient(to bottom,rgba(200,144,26,.45),rgba(94,158,58,.25));border-radius:2px}
+.tree-root li{margin:7px 0;position:relative}
+.tree-root li::before{content:'';position:absolute;left:-16px;top:22px;width:18px;height:2px;background:linear-gradient(to right,rgba(200,144,26,.35),rgba(212,168,67,.15));border-radius:2px}
+.person-row{display:flex;gap:8px;align-items:flex-start}
+.expand-btn{width:28px;height:28px;flex-shrink:0;margin-top:11px;border-radius:50%;background:linear-gradient(135deg,rgba(50,35,8,.95),rgba(70,50,10,.95));border:1px solid rgba(200,144,26,.45);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;transition:all .18s}
+.expand-btn:hover{background:linear-gradient(135deg,rgba(80,55,10,1),rgba(100,70,12,1));border-color:var(--gold);box-shadow:0 2px 10px rgba(200,144,26,.35);transform:scale(1.1)}
+.spacer{width:28px;flex-shrink:0}
+.card{flex:1;border-radius:14px;padding:10px 12px;background:linear-gradient(135deg,rgba(18,13,4,.95),rgba(28,20,6,.95));border:1px solid rgba(120,85,25,.4);cursor:pointer;transition:all .2s;min-width:0;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.card:hover{border-color:var(--gold);background:linear-gradient(135deg,rgba(35,25,6,.98),rgba(50,36,8,.98));box-shadow:0 5px 20px rgba(200,144,26,.2);transform:translateY(-2px)}
+.card:focus-visible{outline:none;box-shadow:0 0 0 2px rgba(212,168,67,.5)}
+.card.selected{border-color:var(--gold);background:linear-gradient(135deg,rgba(55,38,5,.98),rgba(75,52,8,.98));box-shadow:0 0 0 1px rgba(212,168,67,.4),0 6px 24px rgba(200,144,26,.3)}
+.card.hl-match{border-color:rgba(94,158,58,.6);background:linear-gradient(135deg,rgba(12,30,6,.95),rgba(20,45,8,.95))}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+.card-name{font-size:13px;font-weight:700;color:var(--cream);word-break:break-word}
+.card.selected .card-name{color:var(--gold)}
+.card-name mark{background:rgba(94,158,58,.3);color:#9de060;padding:0 2px;border-radius:3px;font-style:normal}
+.gender-pill{font-size:10px;padding:2px 7px;border-radius:20px;flex-shrink:0;border:1px solid transparent;margin-top:1px;font-weight:600}
+.gm{background:rgba(40,80,120,.35);color:#8bc4f0;border-color:rgba(80,140,200,.3)}
+.gf{background:rgba(120,40,70,.35);color:#f0a0b8;border-color:rgba(200,80,120,.3)}
+.gu{background:rgba(80,80,40,.35);color:#c8c890;border-color:rgba(140,140,80,.3)}
+.card-note{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.cc{font-size:10px;padding:2px 7px;border-radius:20px;background:rgba(40,28,6,.9);border:1px solid rgba(150,105,30,.35);color:var(--muted);display:flex;align-items:center;gap:3px}
+.details-body{padding:14px 14px 10px;display:flex;flex-direction:column;gap:12px}
+.empty-state{text-align:center;padding:24px 14px;font-size:12px;color:var(--muted);line-height:1.7;border:1px dashed rgba(200,144,26,.2);border-radius:14px;background:rgba(18,13,4,.5)}
+.det-name{font-size:20px;font-weight:800;letter-spacing:-.4px;background:linear-gradient(120deg,var(--cream),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.det-gender{font-size:11px;color:var(--muted);margin-top:2px;display:flex;align-items:center;gap:5px}
+.section-label{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--accent2,#5e9e3a);display:flex;align-items:center;gap:5px;margin-bottom:4px}
+.kv-grid{display:grid;grid-template-columns:76px 1fr;gap:8px 10px;font-size:12px;background:rgba(10,7,2,.5);padding:10px 12px;border-radius:12px;border:1px solid rgba(120,85,25,.2)}
+.kv-k{color:var(--muted);font-size:11px;padding-top:2px}
+.kv-v{color:var(--cream);word-break:break-word;line-height:1.5}
+.bio-box{background:rgba(10,7,2,.6);padding:10px 12px;border-radius:12px;border-left:3px solid var(--accent);border-top:1px solid rgba(200,144,26,.1);border-right:1px solid rgba(200,144,26,.1);border-bottom:1px solid rgba(200,144,26,.1);font-size:12px;line-height:1.6;color:rgba(230,210,160,.8)}
+.chip-row{display:flex;flex-wrap:wrap;gap:5px}
+.nav-chip{font-size:11px;padding:3px 10px;border-radius:20px;cursor:pointer;border:1px solid rgba(150,105,30,.4);color:rgba(220,185,100,.85);background:rgba(40,28,6,.8);transition:all .15s;font-weight:500}
+.nav-chip:hover{border-color:var(--gold);color:var(--gold);background:rgba(60,42,8,.9)}
+.det-footer{font-size:10.5px;color:rgba(140,115,60,.6);border-top:1px solid rgba(120,85,25,.2);padding-top:10px;line-height:1.5}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:rgba(15,12,7,.5)}
+::-webkit-scrollbar-thumb{background:rgba(200,144,26,.3);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:rgba(200,144,26,.5)}
+@media(max-width:700px){
+  .hdr-inner{flex-direction:column;gap:12px;padding:12px 0}
+  .hdr-controls{min-width:auto;width:100%}
+  .search-row{flex-direction:column}
+  .search-box,.btn-row .btn{width:100%;justify-content:center}
+  .grid{gap:14px}
+  .tree-scroll{padding:12px 8px}
+  .tree-root ul{padding-left:20px}
+  .tree-root ul::before{left:7px}
+  .tree-root li::before{left:-13px;width:15px}
+}
+@media(max-width:480px){
+  .card-name{font-size:12px}.card-note{font-size:10.5px}.card{padding:8px 10px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="hdr-inner">
+      <div class="hdr-title">
+        <h1><i class="ti ti-tree" aria-hidden="true"></i> Family of Late Miamia</h1>
+        <div class="sub">Complete oral narrative — all branches from Agbohor. Click any card to explore.</div>
+      </div>
+      <div class="hdr-controls">
+        <div class="search-row">
+          <div class="search-box" role="search">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <input id="q" type="search" placeholder="Search any name…" autocomplete="off" aria-label="Search family members"/>
+          </div>
+          <button class="btn primary" id="btnExpand"><i class="ti ti-arrows-maximize"></i> Expand</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="btnCollapse"><i class="ti ti-arrows-minimize"></i> Collapse</button>
+          <button class="btn green-btn" id="btnClear"><i class="ti ti-refresh"></i> Reset</button>
+          <span class="badge" id="resultCount">—</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="grid">
+      <section class="panel" aria-label="Family tree">
+        <div class="panel-head">
+          <h2><i class="ti ti-sitemap" aria-hidden="true"></i> Descendant View — Root: Agbohor</h2>
+        </div>
+        <div class="tree-scroll"><div class="tree-root" id="treeRoot"></div></div>
+      </section>
+      <aside class="panel" aria-label="Person details" style="position:sticky;top:88px">
+        <div class="panel-head">
+          <h2><i class="ti ti-user-circle" aria-hidden="true"></i> Person &amp; Lineage</h2>
+        </div>
+        <div id="detailsPane"></div>
+      </aside>
+    </div>
+  </div>
+</main>
+<script>
+// ── COMPLETE DATABASE ──────────────────────────────────────────────────────────
+const DB = {
+  // ── ROOT ──
+  Agbohor:{g:'m',note:'Main ancestor. First married at Amabulou (son: Azanai). Later moved to Azagbene and married Ndikumor (children: Derepade, Nduunowei). Sister: Erebisingha.'},
+  Ndikumor:{g:'f',note:'Wife of Agbohor at Azagbene. Mother of Derepade and Nduunowei.'},
+  Erebisingha:{g:'f',note:"Agbohor's sister. Arranged a handmaid wife for her nephew Ndonoewei. Head of Erebisingha Quarter in Offogbene Town."},
+  Nduunowei:{g:'m',note:'Son of Agbohor and Ndikumor.'},
+
+  // ── AZANAI LINE ──
+  Azanai:{g:'m',note:'Senior son of Agbohor (first marriage at Amabulou). Brought daughter Ikpidipere from Amabulou.'},
+  Ikpidipere:{g:'f',note:'Daughter of Azanai. Married at Oborotu; gave birth to Okoun.'},
+  Okoun:{g:'f',note:'Daughter of Ikpidipere. Married a man in Senware; gave birth to Gbazi, Sibebo and Brobo.'},
+  Gbazi:{g:'f',note:'Daughter of Okoun. Married at Aghoro; gave birth to Fuobirilagha, Fuoh and Korebo (all female).'},
+  Sibebo:{g:'u',note:'Child of Okoun (Senware).'},
+  Brobo:{g:'u',note:'Child of Okoun (Senware).'},
+  Fuobirilagha:{g:'f',note:'Daughter of Gbazi (Aghoro).'},
+  Fuoh:{g:'f',note:'Daughter of Gbazi (Aghoro).'},
+  Korebo:{g:'f',note:'Daughter of Gbazi (Aghoro).'},
+  Fugho:{g:'f',note:'Married Ategodo; gave birth to Ogbolo, Korede and Brumode.'},
+  Ogbolo:{g:'m',note:'Son of Fugho and Ategodo. Married at Egrangbene; father of Debekeme, Twonbeke and Twontoro.'},
+  Korede:{g:'f',note:'Child of Fugho and Ategodo.'},
+  Brumode:{g:'f',note:'Child of Fugho and Ategodo.'},
+  Debekeme:{g:'f',note:'Daughter of Ogbolo (Egrangbene).'},
+  Twonbeke:{g:'f',note:'Daughter of Ogbolo (Egrangbene).'},
+  Twontoro:{g:'m',note:'Son of Ogbolo. Married at Ayakoromo (son: Teibugha). Also married at Ndoro (daughter: Abingi and others).'},
+  Teibugha:{g:'f',note:'Child of Twontoro (Ayakoromo). Married at Ayakoromo; gave birth to Okus and others.'},
+  Okus:{g:'f',note:'Child of Teibugha (Ayakoromo).'},
+  Abingi:{g:'f',note:'Child of Twontoro from second marriage at Ndoro.'},
+
+  // ── NDONOEWEI LINE ──
+  Ndonoewei:{g:'m',note:'Nephew of Agbohor. Erebisingha arranged a handmaid wife for him. Father of Gobba, Globomabena and others. Later refused the woman; a man from Kokodiagbene married one of the girls and gave birth to Gbakena.'},
+  Gobba:{g:'m',note:'Son of Ndonoewei.'},
+  Globomabena:{g:'f',note:'Daughter of Ndonoewei.'},
+  Gbakena:{g:'m',note:"Son born to one of Ndonoewei's daughters and a man from Kokodiagbene. Gbakena is Derepade's nephew."},
+
+  // ── DEREPADE LINE ──
+  Derepade:{g:'f',note:'Daughter of Agbohor & Ndikumor. Had a female child outside wedlock at Azagbene. Also married Okore (son of Ogisi) at Ogisi-egede of Obotebe town; gave birth to Kokobaitubo and Dembo.'},
+  Okore:{g:'m',note:'Son of Ogisi. Husband of Derepade at Ogisi-egede, Obotebe town.'},
+  DerepadeOutside:{g:'f',note:"Derepade's daughter born outside wedlock at Azagbene. Grew up and married at Aghor; gave birth to Ebi and Pereware."},
+  Ebi_Aghor:{g:'m',note:"Son of Derepade's outside-wedlock daughter. Born at Aghor."},
+  Pereware:{g:'f',note:'Daughter born at Aghor. Grandmother of Fanty. Married Youduba; gave birth to Obofini, Forcados, Korofie and Koko.'},
+  Youduba:{g:'m',note:'Husband of Pereware.'},
+  Obofini:{g:'f',note:'Daughter of Pereware and Youduba.'},
+  Forcados:{g:'m',note:'Son of Pereware and Youduba.'},
+  Korofie:{g:'m',note:'Son of Pereware and Youduba.'},
+  Koko:{g:'f',note:'Daughter of Pereware and Youduba.'},
+  Fanty:{g:'u',note:'Grandchild of Pereware (referenced in narrative).'},
+
+  // ── KOKOBAITUBO LINE ──
+  Kokobaitubo:{g:'f',note:'Daughter of Derepade and Okore. Married at Isaba town; gave birth to Mienmeneyai, Nimine and Ebi-egberi.'},
+  Mienmeneyai:{g:'m',note:'Son of Kokobaitubo. Grandchildren: Disi and Deinkorogha. People of Kenaigba village are children of Mienmeneyai, Nimine and Ebi-egberi.'},
+  Nimine:{g:'m',note:'Son of Kokobaitubo. Married a woman at Obotebe; gave birth to Egan.'},
+  'Ebi-egberi':{g:'m',note:'Son of Kokobaitubo. Married a Urhobo woman; gave birth to Edonya and siblings.'},
+  Disi:{g:'f',note:'Granddaughter of Mienmeneyai.'},
+  Deinkorogha:{g:'f',note:'Granddaughter of Mienmeneyai.'},
+  Egan:{g:'u',note:'Child of Nimine. Married at Obotebe (children: Tikpi, Solei, Guembe). Also married at Ndoro (children: Egenitimi-ebibo, Kaki, Dauware-eyegha, Agbaido).'},
+  Tikpi:{g:'u',note:'Child of Egan (Obotebe wife).'},
+  Solei:{g:'u',note:'Child of Egan (Obotebe wife).'},
+  Guembe:{g:'u',note:'Child of Egan (Obotebe wife).'},
+  'Egenitimi-ebibo':{g:'u',note:'Child of Egan (Ndoro wife).'},
+  Kaki:{g:'u',note:'Child of Egan (Ndoro wife).'},
+  'Dauware-eyegha':{g:'m',note:'Child of Egan (Ndoro wife).'},
+  Agbaido:{g:'m',note:'Child of Egan (Ndoro wife).'},
+  Edonya:{g:'u',note:'Child of Ebi-egberi and Urhobo wife. Gave birth to Oyakiri and others.'},
+  Oyakiri:{g:'u',note:'Child of Edonya (and others too numerous to mention).'},
+
+  // ── DEMBO LINE ──
+  Dembo:{g:'m',note:'Son of Derepade and Okore. Married at Oghene-owomi quarters of Obotebe town; father of Ofiefa, Doutua, Diare and Ekeinsin.'},
+  Ofiefa:{g:'f',note:'Daughter of Dembo. First married at Orugbene (son: Fezor). Later married Gagai at Bekebor quarters, Ogulagha (children: Atiri, Igbongidi, Kiritolozi).'},
+  Doutua:{g:'m',note:'Son of Dembo. Married Susumarau (son: Apateigha + kidnapped sister). Also married Seigha of Ayakoromo (son: Bowurubou).'},
+  Diare:{g:'m',note:'Son of Dembo. Married Agliaye (uncle\'s widow); children: Toweize and Apiakese.'},
+  Ekeinsin:{g:'m',note:'Last son of Dembo. Impregnated Waresou; gave birth to Ignatabaghia.'},
+
+  // ── OFIEFA / FEZOR LINE ──
+  Fezor:{g:'m',note:'Son of Ofiefa (first marriage at Orugbene). Children: Egbeho, Sabokena, Tare-erebo.'},
+  Gagai:{g:'m',note:'Second husband of Ofiefa at Bekebor quarters, Ogulagha.'},
+  Egbehor:{g:'u',note:'Child of Fezor. Married Buotu at Obotebe; gave birth to Epepi-eretenghan, Bralamene, Serabo.'},
+  Sabokena:{g:'u',note:'Child of Fezor.'},
+  'Tare-erebo':{g:'u',note:'Child of Fezor.'},
+  'Epepi-eretenghan':{g:'m',note:'Son of Egbehor and Buotu (Obotebe).'},
+  Bralamene:{g:'m',note:'Son of Egbehor and Buotu (Obotebe).'},
+  Serabo:{g:'f',note:'Daughter of Egbehor and Buotu (Obotebe).'},
+
+  // ── ATIRI LINE ──
+  Atiri:{g:'f',note:'Daughter of Ofiefa and Gagai. Married Kpankpanda of Gbekebor; gave birth to Ayanka, Beke and Ekiyounanabo. After Kpankpanda\'s death, married his younger brother Kawei; gave birth to Orubo.'},
+  Kpankpanda:{g:'m',note:'Husband of Atiri from Gbekebor town.'},
+  Kawei:{g:'m',note:'Younger brother of Kpankpanda. Married Atiri after Kpankpanda\'s death; gave birth to Orubo.'},
+  Ayanka:{g:'m',note:'Elder son of Atiri and Kpankpanda. Married at Obotebe (sons: Azobibe, Kerede, Arikawei, Ogonimononi). Second wife Ebirere from Aghoro (children: Ebogha, Funkon, Mutimibodeke, Efiniyen-garenne, Koidei). Also married at Ayakoromo (son: Toku).'},
+  Beke:{g:'m',note:'Second son of Atiri and Kpankpanda. Eldest son: Abugbala. Married Teighe of Asiyaiware, Obotebe (children: Geintu, Brasingbegha, Wurubou, Ayela, Keniotubo). Also married at Ogbe-ijoh (children: Moyi, Teigha, Denyafaowei).'},
+  Ekiyounanabo:{g:'f',note:'Daughter of Atiri and Kpankpanda. Gave birth to Edale and others.'},
+  Orubo:{g:'u',note:'Child of Atiri and Kawei. Gave birth to Kirike and Ninike.'},
+  Edale:{g:'u',note:'Child of Ekiyounanabo. Gave birth to Epele.'},
+  Epele:{g:'u',note:'Child of Edale.'},
+  Kirike:{g:'u',note:'Child of Orubo.'},
+  Ninike:{g:'u',note:'Child of Orubo.'},
+  // Ayanka children
+  Azobibe:{g:'m',note:'Son of Ayanka (Obotebe wife).'},
+  Kerede:{g:'m',note:'Son of Ayanka (Obotebe wife).'},
+  Arikawei:{g:'m',note:'Son of Ayanka (Obotebe wife).'},
+  Ogonimononi:{g:'m',note:'Son of Ayanka (Obotebe wife).'},
+  Ebogha:{g:'m',note:'Son of Ayanka and Ebirere (Aghoro).'},
+  Funkon:{g:'m',note:'Son of Ayanka and Ebirere.'},
+  Mutimibodeke:{g:'m',note:'Son of Ayanka and Ebirere.'},
+  'Efiniyen-garenne':{g:'f',note:'Daughter of Ayanka and Ebirere.'},
+  Koidei:{g:'m',note:'Son of Ayanka and Ebirere.'},
+  Toku:{g:'u',note:'Child of Ayanka (Ayakoromo wife).'},
+  // Beke children
+  Abugbala:{g:'m',note:'Eldest son of Beke. Gave birth to Ayewaide, Zuokumor and others.'},
+  Geintu:{g:'f',note:'First daughter of Beke and Teighe. Married; gave birth to Boton-owei and Diefugha.'},
+  Brasingbegha:{g:'f',note:'Daughter of Beke and Teighe.'},
+  Wurubou:{g:'f',note:'Daughter of Beke and Teighe.'},
+  Ayela:{g:'m',note:'Son of Beke and Teighe.'},
+  Keniotubo:{g:'f',note:'Daughter of Beke and Teighe.'},
+  Moyi:{g:'m',note:'Son of Beke (Ogbe-ijoh wife).'},
+  Teigha:{g:'f',note:'Daughter of Beke (Ogbe-ijoh wife).'},
+  Denyafaowei:{g:'m',note:'Son of Beke (Ogbe-ijoh wife).'},
+  Ayewaide:{g:'f',note:'Daughter of Abugbala.'},
+  Zuokumor:{g:'m',note:'Son of Abugbala.'},
+  'Boton-owei':{g:'m',note:'Son of Geintu.'},
+  Diefugha:{g:'f',note:'Daughter of Geintu.'},
+
+  // ── IGBONGIDI LINE ──
+  Igbongidi:{g:'f',note:'Second daughter of Ofiefa and Gagai. Married Olioko of Ogbe; gave birth to Fiebehe, Egboufa, Fromo, Daukoro and Preboye.'},
+  Olioko:{g:'m',note:'Husband of Igbongidi from Ogbe.'},
+  Fiebehe:{g:'f',note:'First daughter of Igbongidi and Olioko. Married Suweide at Gbekebor; gave birth to Emiengbebor.'},
+  Egboufa:{g:'f',note:'Daughter of Igbongidi and Olioko. Had no children.'},
+  Fromo:{g:'f',note:'Daughter of Igbongidi and Olioko. Had no children.'},
+  Daukoro:{g:'m',note:'Son of Igbongidi and Olioko. Multiple marriages: Abere of Odimodi (Ombe, Gbongbolu, Lapa); Obotebe wife (Orororeke); Orugbene wife (Bedeki); Igeni of Obotebe (Ayolo, Ekeka, Ogulawari); Lelezi (Isede). Heirs: Painya and Isede.'},
+  Preboye:{g:'m',note:'Last son of Igbongidi and Olioko. Multiple marriages: Ogunu-wari of Izon-borotu (Nione, John, Lucy, Watchnight, Isaac); Baimoghan of Obotebe (Ayainmaindi, Kperekpe, Sita); Agnes of Owerri (Warinimiabofa); Oro of Obotebe (Meeting, Douglas, Jenny, Baby, Sunny, Ebitini-owei); Zipude of Obotebe (Atane, Onichar); Gedi of Obotebe (Asaba).'},
+  Emiengbebor:{g:'m',note:'Son of Fiebehe and Suweide (Gbekebor). Gave birth to Diofole, Arukububeni, Globeni, Alimagi.'},
+  Diofole:{g:'m',note:'Son of Emiengbebor. Married Iyrai Asih of Oporoza (children: Mathew, Grace, Boukoro, Ojuma, Wilson).'},
+  Arukububeni:{g:'f',note:'Daughter of Emiengbebor.'},
+  Globeni:{g:'m',note:'Son of Emiengbebor.'},
+  Alimagi:{g:'m',note:'Son of Emiengbebor.'},
+  Mathew:{g:'m',note:'Son of Diofole. Children: Ebitukami, Tamaraubrakemi, Ekesakumo, Freddy.'},
+  Grace:{g:'f',note:'Daughter of Diofole. Children: Timipa, Ekemeasuode, Tuawakede, Denyefa.'},
+  Boukoro:{g:'u',note:'Child of Diofole.'},
+  Ojuma:{g:'m',note:'Son of Diofole.'},
+  Wilson:{g:'m',note:'Son of Diofole.'},
+  Ebitukami:{g:'u',note:'Child of Mathew.'},
+  Tamaraubrakemi:{g:'u',note:'Child of Mathew.'},
+  Ekesakumo:{g:'u',note:'Child of Mathew.'},
+  Freddy:{g:'u',note:'Child of Mathew.'},
+  Timipa:{g:'u',note:'Child of Grace Diofole.'},
+  Ekemeasuode:{g:'u',note:'Child of Grace Diofole.'},
+  Tuawakede:{g:'u',note:'Child of Grace Diofole.'},
+  Denyefa:{g:'u',note:'Child of Grace Diofole.'},
+  // Daukoro children
+  Ombe:{g:'f',note:'Daughter of Daukoro and Abere of Odimodi.'},
+  Gbongbolu:{g:'m',note:'Son of Daukoro and Abere of Odimodi.'},
+  Lapa:{g:'m',note:'Son of Daukoro and Abere of Odimodi.'},
+  Orororeke:{g:'m',note:'Son of Daukoro (Obotebe wife).'},
+  Bedeki:{g:'u',note:'Child of Daukoro (Orugbene wife).'},
+  Ayolo:{g:'m',note:'Son of Daukoro and Igeni of Obotebe.'},
+  Ekeka:{g:'m',note:'Son of Daukoro and Igeni of Obotebe.'},
+  Ogulawari:{g:'m',note:'Son of Daukoro and Igeni of Obotebe.'},
+  Isede:{g:'u',note:'Child of Daukoro and Lelezi. Also listed as heir of Daukoro.'},
+  // Preboye children
+  Nione:{g:'m',note:'Son of Preboye and Ogunu-wari (Izon-borotu).'},
+  John_P:{g:'m',note:'Son of Preboye and Ogunu-wari.'},
+  Lucy:{g:'f',note:'Daughter of Preboye and Ogunu-wari.'},
+  Watchnight:{g:'f',note:'Daughter of Preboye and Ogunu-wari.'},
+  Isaac:{g:'m',note:'Son of Preboye and Ogunu-wari.'},
+  Ayainmaindi:{g:'m',note:'Son of Preboye and Baimoghan of Obotebe.'},
+  Kperekpe:{g:'f',note:'Daughter of Preboye and Baimoghan.'},
+  Sita:{g:'f',note:'Daughter of Preboye and Baimoghan.'},
+  Warinimiabofa:{g:'f',note:'Daughter of Preboye and Agnes of Owerri.'},
+  Meeting:{g:'f',note:'Daughter of Preboye and Oro of Obotebe.'},
+  Douglas:{g:'m',note:'Son of Preboye and Oro.'},
+  Jenny:{g:'f',note:'Daughter of Preboye and Oro.'},
+  Baby:{g:'f',note:'Daughter of Preboye and Oro.'},
+  Sunny:{g:'m',note:'Son of Preboye and Oro.'},
+  'Ebitini-owei':{g:'m',note:'Son of Preboye and Oro.'},
+  Atane:{g:'m',note:'Son of Preboye and Zipude of Obotebe.'},
+  Onichar:{g:'u',note:'Child of Preboye and Zipude.'},
+  Asaba:{g:'u',note:'Child of Preboye and Gedi of Obotebe.'},
+
+  // ── KIRITOLOZI LINE ──
+  Kiritolozi:{g:'m',note:'Last son of Ofiefa and Gagai. Married from Obotebe (children: Arogbo, Gbenghabor). Also married from Ogbe (son: Brisibe).'},
+  Arogbo:{g:'u',note:'Child of Kiritolozi (Obotebe wife). Gave birth to Newyear and Prisini.'},
+  Gbenghabor:{g:'m',note:'Son of Kiritolozi (Obotebe wife).'},
+  Brisibe:{g:'u',note:'Child of Kiritolozi (Ogbe wife). Married from Ogbe (son: Krismas). Also gave birth to Koko.'},
+  Newyear:{g:'u',note:'Child of Arogbo. Gave birth to Zidei.'},
+  Prisini:{g:'m',note:'Son of Arogbo.'},
+  Zidei:{g:'u',note:'Child of Newyear.'},
+  Krismas:{g:'u',note:'Child of Brisibe. Gave birth to Pelleowei.'},
+  Koko_B:{g:'u',note:'Child of Brisibe (Kiritolozi line).'},
+  Pelleowei:{g:'u',note:'Child of Krismas.'},
+
+  // ── DOUTUA LINE ──
+  Apateigha:{g:'m',note:'Son of Doutua and Susumarau. Multiple marriages: Abekubu of Obotebe (son: Tuduo); Timarau of Gbekebor (children: Igbine, Deinne, Korobai, Oyafugha); Erame of Oguforu/Iwurogun (children: Seikpor, Aboh, Brawaide).'},
+  Bowurubou:{g:'m',note:'Son of Doutua and Seigha (Ayakoromo). Married Otujewwen from Igbo-Ide; gave birth to 8 children: Ebegu, Olokorebai, Demebide, Miebolowari, Bosei, Kayanda, Emomoienren, Arere.'},
+  Susumarau:{g:'f',note:'Wife of Doutua from Agge. Mother of Apateigha (sister kidnapped by Okpe people).'},
+  Seigha_D:{g:'f',note:'Wife of Doutua from Ayakoromo. Mother of Bowurubou.'},
+  Tuduo:{g:'m',note:'First son of Apateigha and Abekubu of Obotebe. Gave birth to Ene-okubobo and Akugbene-ere.'},
+  'Ene-okubobo':{g:'u',note:'Child of Tuduo.'},
+  'Akugbene-ere':{g:'u',note:'Child of Tuduo.'},
+  Igbine:{g:'f',note:'First daughter of Apateigha and Timarau. Married Krikrowei of Orugbene; gave birth to Ekpetimine and Ebiyekefe.'},
+  Deinne:{g:'m',note:'Second son of Apateigha and Timarau. Multiple marriages: Omukokor (Sei-obine, Amafini, Otutufe-ere, Azana, Gbaye, Awurubou); Otasu of Ekoronta (Seimienkumor, Derekumor, Firewood, Kaiya); Brade of Obotebe (Oge, Egbebile, Denideni, Perekpo-elamene); Bete from Egbo (Kekon, Oyibo, Dadakiridan, Olotu); Dryglin of Obotebe (Angopommo-ere).'},
+  Korobai:{g:'m',note:'Son of Apateigha and Timarau.'},
+  Oyafugha:{g:'m',note:'Last son of Apateigha and Timarau. Married Vesu of Evwreni (children: Derabebebo, Otiminigbe, Arisi, Lucky, Erekereke, Jenakevwe). Also married Akabor of Orugbene (son: Philip).'},
+  Seikpor:{g:'m',note:'First son of Apateigha and Erame (Oguforu/Iwurogun). Gave birth to Eduokumor, Epumokumor, Yanye.'},
+  Aboh:{g:'m',note:'Second son of Apateigha and Erame. Gave birth to Sananagha, Ayese and others. Second wife gave birth to Seriagha.'},
+  Brawaide:{g:'m',note:'Third son of Apateigha and Erame. Gave birth to Adaku and others.'},
+  // Igbine children
+  Ekpetimine:{g:'m',note:'Son of Igbine and Krikrowei of Orugbene. Married Epeni of Gbekebor; gave birth to Adimenzi.'},
+  Ebiyekefe:{g:'f',note:'Second daughter of Krikrowei and Igbine. Married Andasei of Egrangbene (children: Binkpor, Christopher/Young). Later returned to Obotebe, married Fiyaikebena (son: Okpaso).'},
+  Adimenzi:{g:'u',note:'Child of Ekpetimine and Epeni of Gbekebor.'},
+  Binkpor:{g:'u',note:'Child of Ebiyekefe and Andasei (Egrangbene).'},
+  Christopher:{g:'m',note:'Son of Ebiyekefe and Andasei (formerly called Young).'},
+  Okpaso:{g:'u',note:'Child of Ebiyekefe and Fiyaikebena (Obotebe).'},
+  // Deinne children (grouped)
+  'Sei-obine':{g:'u',note:'Child of Deinne and Omukokor of Obotebe.'},
+  Amafini:{g:'u',note:'Child of Deinne and Omukokor.'},
+  'Otutufe-ere':{g:'u',note:'Child of Deinne and Omukokor.'},
+  Azana:{g:'u',note:'Child of Deinne and Omukokor.'},
+  Gbaye:{g:'u',note:'Child of Deinne and Omukokor.'},
+  Awurubou:{g:'u',note:'Child of Deinne and Omukokor.'},
+  Seimienkumor:{g:'u',note:'Child of Deinne and Otasu (Ekoronta).'},
+  Derekumor:{g:'u',note:'Child of Deinne and Otasu.'},
+  Firewood:{g:'u',note:'Child of Deinne and Otasu.'},
+  Kaiya:{g:'u',note:'Child of Deinne and Otasu.'},
+  Oge:{g:'u',note:'Child of Deinne and Brade of Obotebe.'},
+  Egbebile:{g:'u',note:'Child of Deinne and Brade.'},
+  Denideni:{g:'u',note:'Child of Deinne and Brade.'},
+  'Perekpo-elamene':{g:'u',note:'Child of Deinne and Brade.'},
+  Kekon:{g:'u',note:'Child of Deinne and Bete (Egbo).'},
+  Oyibo_D:{g:'u',note:'Child of Deinne and Bete. See also: Oyibo Deinne lineage.'},
+  Dadakiridan:{g:'u',note:'Child of Deinne and Bete.'},
+  Olotu:{g:'u',note:'Child of Deinne and Bete.'},
+  'Angopommo-ere':{g:'u',note:'Child of Deinne and Dryglin of Obotebe.'},
+  // Oyafugha children
+  Derabebebo:{g:'u',note:'Child of Oyafugha and Vesu (Evwreni).'},
+  Otiminigbe:{g:'u',note:'Child of Oyafugha and Vesu.'},
+  Arisi:{g:'u',note:'Child of Oyafugha and Vesu.'},
+  Lucky_O:{g:'u',note:'Child of Oyafugha and Vesu.'},
+  Erekereke:{g:'u',note:'Child of Oyafugha and Vesu.'},
+  Jenakevwe:{g:'u',note:'Child of Oyafugha and Vesu.'},
+  Philip:{g:'m',note:'Son of Oyafugha and Akabor of Orugbene.'},
+  // Seikpor children
+  Eduokumor:{g:'f',note:'Daughter of Seikpor.'},
+  Epumokumor:{g:'m',note:'First son of Seikpor. Gave birth to Klowei and others.'},
+  Yanye:{g:'m',note:'Second son of Seikpor. Gave birth to Lucky and others.'},
+  Klowei:{g:'m',note:'Son of Epumokumor.'},
+  // Aboh children
+  Sananagha:{g:'f',note:'Daughter of Aboh.'},
+  Ayese:{g:'f',note:'Daughter of Aboh.'},
+  Seriagha:{g:'u',note:'Child of Aboh (second wife). Gave birth to Education, Nigeria and others.'},
+  Education:{g:'m',note:'Son of Seriagha.'},
+  Nigeria:{g:'f',note:'Daughter of Seriagha.'},
+  Adaku:{g:'m',note:'Son of Brawaide.'},
+  // Bowurubou children
+  Ebegu:{g:'m',note:'Son of Bowurubou and Otujewwen. Gave birth to Zituade, Adah and others.'},
+  Olokorebai:{g:'f',note:'Daughter of Bowurubou. Gave birth to Samkara, Ogele and others.'},
+  Demebide:{g:'m',note:'Son of Bowurubou. Children: Meeting, Gbenekeme, Angokpo, Pena-ere.'},
+  Miebolowari:{g:'m',note:'Son of Bowurubou. Married Kikidi (daughter of Ebono & Pesike) of Obotebe; children: Ayayinbo, Ekpekumor, John Ogbe, Shipi, Ebiegbode.'},
+  Bosei:{g:'f',note:'Daughter of Bowurubou. Children: Mese-owei, Mese-eye, Gboluseride, Duamakeme.'},
+  Kayanda:{g:'f',note:'Daughter of Bowurubou. Children: Fiyeabebebo, Youné, Dauyefugha, Guoerefa.'},
+  Emomoienren:{g:'m',note:'Son of Bowurubou. Had no child.'},
+  Arere:{g:'f',note:'Daughter of Bowurubou. Children: Hausa, Belougbene, Emotongha, Eyearekade, Owah, Money.'},
+  Zituade:{g:'u',note:'Child of Ebegu.'},
+  Adah:{g:'u',note:'Child of Ebegu.'},
+  Samkara:{g:'u',note:'Child of Olokorebai.'},
+  Ogele:{g:'u',note:'Child of Olokorebai.'},
+  Meeting_D:{g:'u',note:'Child of Demebide.'},
+  Gbenekeme:{g:'u',note:'Child of Demebide.'},
+  Angokpo:{g:'u',note:'Child of Demebide.'},
+  'Pena-ere':{g:'u',note:'Child of Demebide.'},
+  Ayayinbo:{g:'f',note:'Daughter of Miebolowari and Kikidi. Married Azosibe of Obotebe; gave birth to Otikpo (former Inspector of Police).'},
+  Ekpekumor:{g:'f',note:'Daughter of Miebolowari. Married Akeme-otubo of Obotebe; children: Hitler, Okeren (The Highness of Obotebe), Dickson, Fullpower, Alex.'},
+  'John Ogbe':{g:'m',note:'Son of Miebolowari. Gave birth to Ubiaze, Andrew etc.'},
+  Shipi:{g:'m',note:'Son of Miebolowari. Gave birth to Adamo, Comfort, Vincent (Accountant BLG).'},
+  Ebiegbode:{g:'f',note:'Daughter of Miebolowari.'},
+  Otikpo:{g:'m',note:'Son of Ayayinbo and Azosibe. Former Inspector of Police.'},
+  Hitler:{g:'u',note:'Child of Ekpekumor and Akeme-otubo.'},
+  Okeren:{g:'u',note:'Child of Ekpekumor. The Highness of Obotebe.'},
+  Dickson:{g:'m',note:'Son of Ekpekumor.'},
+  Fullpower:{g:'m',note:'Son of Ekpekumor.'},
+  Alex:{g:'m',note:'Son of Ekpekumor.'},
+  Ubiaze:{g:'u',note:'Child of John Ogbe.'},
+  Andrew:{g:'m',note:'Son of John Ogbe.'},
+  Adamo:{g:'f',note:'Daughter of Shipi.'},
+  Comfort:{g:'f',note:'Daughter of Shipi.'},
+  Vincent:{g:'m',note:'Son of Shipi. Accountant BLG.'},
+  'Mese-owei':{g:'u',note:'Child of Bosei.'},
+  'Mese-eye':{g:'u',note:'Child of Bosei.'},
+  Gboluseride:{g:'u',note:'Child of Bosei.'},
+  Duamakeme:{g:'u',note:'Child of Bosei.'},
+  Fiyeabebebo:{g:'u',note:'Child of Kayanda.'},
+  'Youné':{g:'u',note:'Child of Kayanda.'},
+  Dauyefugha:{g:'u',note:'Child of Kayanda.'},
+  Guoerefa:{g:'u',note:'Child of Kayanda.'},
+  Hausa:{g:'u',note:'Child of Arere.'},
+  Belougbene:{g:'u',note:'Child of Arere.'},
+  Emotongha:{g:'u',note:'Child of Arere.'},
+  Eyearekade:{g:'u',note:'Child of Arere.'},
+  Owah:{g:'u',note:'Child of Arere.'},
+  Money:{g:'u',note:'Child of Arere.'},
+
+  // ── DIARE LINE ──
+  Toweize:{g:'f',note:'Daughter of Diare and Agliaye. Had a relationship with Peleide of Ogisibodo (son: Ekpe, but broke up). Later married Gbadia (Ndorowei\'s junior brother); gave birth to Ekpedi, Samufugha, Eke and Idolo.'},
+  Apiakese:{g:'m',note:'Son of Diare and Agliaye. Married at Ayakoromo (children: Nemi, Tionbor, Iyetenne, Tuaye). Also married Oruteiseigha of Asiyaiware (children: Telemoghan, Diwerenanagha).'},
+  Ekpe:{g:'m',note:'Son of Toweize and Peleide (Ogisibodo). Married; gave birth to Pueke, Golo, Ebimienkumor, Ekpulu. Also married from Obotebe (son: Bouton-owei).'},
+  Ekpedi:{g:'f',note:'Daughter of Toweize and Gbadia. Married at Isaba town; gave birth to Bekefunbo.'},
+  Samufugha:{g:'f',note:'Daughter of Toweize and Gbadia. Married Egbongha; children: Funberi, Yineke, Burutu, Ogumpeigha, Ewure.'},
+  Eke:{g:'f',note:'Daughter of Toweize and Gbadia. Married Okoloru; children: Boubou, Couple, Ogedime-ere, Dauzuo.'},
+  Idolo:{g:'m',note:'Son of Toweize and Gbadia. Married with many children including Itoko. Also married Pikini of Isaba (son: Stella).'},
+  Pueke:{g:'f',note:'Daughter of Ekpe.'},
+  Golo:{g:'f',note:'Daughter of Ekpe.'},
+  Ebimienkumor:{g:'f',note:'Daughter of Ekpe.'},
+  Ekpulu:{g:'m',note:'Son of Ekpe.'},
+  'Bouton-owei':{g:'m',note:'Son of Ekpe (Obotebe wife).'},
+  Bekefunbo:{g:'f',note:'Daughter of Ekpedi (Isaba town).'},
+  Funberi:{g:'m',note:'Son of Samufugha and Egbongha.'},
+  Yineke:{g:'m',note:'Son of Samufugha and Egbongha.'},
+  Burutu:{g:'f',note:'Daughter of Samufugha and Egbongha.'},
+  Ogumpeigha:{g:'m',note:'Son of Samufugha and Egbongha.'},
+  Ewure:{g:'m',note:'Son of Samufugha and Egbongha.'},
+  Boubou:{g:'m',note:'Son of Eke and Okoloru.'},
+  Couple:{g:'m',note:'Son of Eke and Okoloru.'},
+  'Ogedime-ere':{g:'f',note:'Daughter of Eke and Okoloru.'},
+  Dauzuo:{g:'f',note:'Daughter of Eke and Okoloru.'},
+  Itoko:{g:'m',note:'Son of Idolo.'},
+  Stella:{g:'u',note:'Child of Idolo and Pikini (Isaba town).'},
+  Nemi:{g:'m',note:'Son of Apiakese (Ayakoromo wife).'},
+  Tionbor:{g:'m',note:'Son of Apiakese (Ayakoromo wife).'},
+  Iyetenne:{g:'m',note:'Son of Apiakese (Ayakoromo wife).'},
+  Tuaye:{g:'u',note:'Child of Apiakese (Ayakoromo wife). Married Edonkumor of Ayakoromo; gave birth to Coalman.'},
+  Coalman:{g:'u',note:'Child of Tuaye and Edonkumor (Ayakoromo).'},
+  Telemoghan:{g:'u',note:'Child of Apiakese and Oruteiseigha (Asiyaiware).'},
+  Diwerenanagha:{g:'u',note:'Child of Apiakese and Oruteiseigha.'},
+
+  // ── EKEINSIN LINE ──
+  Ignatabaghia:{g:'u',note:'Child of Ekeinsin and Waresou. Married Pananawei; gave birth to Egbepei, Serigbana, Iyorozibai and Mulade.'},
+  Egbepei:{g:'u',note:'Child of Ignatabaghia and Pananawei.'},
+  Serigbana:{g:'u',note:'Child of Ignatabaghia and Pananawei.'},
+  Iyorozibai:{g:'u',note:'Child of Ignatabaghia and Pananawei.'},
+  Mulade:{g:'u',note:'Child of Ignatabaghia and Pananawei.'},
+
+  // ── OYIBO DEINNE LINE ──
+  'Oyibo Deinne':{g:'m',note:'Son of Deinne (Bete wife). Married OT at Obotebe; gave birth to Hospital Oyibo, Peter Oyibo, Esther Oyibo, Ogele Oyibo, Otu-Yepaybi, Arenana, Pele, Augustine Oyibo. Also had first wife Ohwontan-ere from Gbekebor (son: Powbeni Oyibo) and Godwin Oyibo from Oghulagha/Obotebo (children: Izhenzide Oyibo, Lucky Oyibo, Polna Oyibo, Akpos Oyibo, Gideon Oyibo, Happy Oyibo).'},
+  'Hospital Oyibo':{g:'m',note:'Son of Oyibo Deinne and OT (Obotebe).'},
+  'Peter Oyibo':{g:'m',note:'Son of Oyibo Deinne and OT.'},
+  'Esther Oyibo':{g:'f',note:'Daughter of Oyibo Deinne and OT.'},
+  'Ogele Oyibo':{g:'m',note:'Son of Oyibo Deinne and OT.'},
+  'Otu-Yepaybi':{g:'u',note:'Child of Oyibo Deinne and OT.'},
+  Arenana:{g:'u',note:'Child of Oyibo Deinne and OT.'},
+  Pele:{g:'u',note:'Child of Oyibo Deinne and OT.'},
+  'Augustine Oyibo':{g:'m',note:'Son of Oyibo Deinne and OT.'},
+  'Powbeni Oyibo':{g:'u',note:'Child of Oyibo Deinne and first wife Ohwontan-ere (Gbekebor).'},
+  'Izhenzide Oyibo':{g:'u',note:'Child of Godwin Oyibo from Oghulagha/Obotebo.'},
+  'Lucky Oyibo':{g:'u',note:'Child of Godwin Oyibo.'},
+  'Polna Oyibo':{g:'u',note:'Child of Godwin Oyibo.'},
+  'Akpos Oyibo':{g:'u',note:'Child of Godwin Oyibo.'},
+  'Gideon Oyibo':{g:'u',note:'Child of Godwin Oyibo.'},
+  'Happy Oyibo':{g:'u',note:'Child of Godwin Oyibo.'},
+};
+
+// ── FAMILY LINKS ──────────────────────────────────────────────────────────────
+const LINKS = new Map();
+function ac(p,c){if(!LINKS.has(p))LINKS.set(p,[]);if(!LINKS.get(p).includes(c))LINKS.get(p).push(c);}
+
+// Agbohor root
+ac('Agbohor','Azanai');ac('Agbohor','Ndikumor');ac('Agbohor','Erebisingha');
+ac('Agbohor','Derepade');ac('Agbohor','Nduunowei');
+// Azanai line
+ac('Azanai','Ikpidipere');ac('Ikpidipere','Okoun');
+ac('Okoun','Gbazi');ac('Okoun','Sibebo');ac('Okoun','Brobo');
+ac('Gbazi','Fuobirilagha');ac('Gbazi','Fuoh');ac('Gbazi','Korebo');
+ac('Gbazi','Fugho');
+ac('Fugho','Ogbolo');ac('Fugho','Korede');ac('Fugho','Brumode');
+ac('Ogbolo','Debekeme');ac('Ogbolo','Twonbeke');ac('Ogbolo','Twontoro');
+ac('Twontoro','Teibugha');ac('Twontoro','Abingi');ac('Teibugha','Okus');
+// Ndonoewei line
+ac('Erebisingha','Ndonoewei');
+ac('Ndonoewei','Gobba');ac('Ndonoewei','Globomabena');ac('Ndonoewei','Gbakena');
+// Derepade outside child
+ac('Derepade','DerepadeOutside');
+ac('DerepadeOutside','Ebi_Aghor');ac('DerepadeOutside','Pereware');
+ac('Pereware','Obofini');ac('Pereware','Forcados');ac('Pereware','Korofie');ac('Pereware','Koko');ac('Pereware','Fanty');
+// Kokobaitubo line
+ac('Derepade','Kokobaitubo');
+ac('Kokobaitubo','Mienmeneyai');ac('Kokobaitubo','Nimine');ac('Kokobaitubo','Ebi-egberi');
+ac('Mienmeneyai','Disi');ac('Mienmeneyai','Deinkorogha');
+ac('Nimine','Egan');
+ac('Egan','Tikpi');ac('Egan','Solei');ac('Egan','Guembe');
+ac('Egan','Egenitimi-ebibo');ac('Egan','Kaki');ac('Egan','Dauware-eyegha');ac('Egan','Agbaido');
+ac('Ebi-egberi','Edonya');ac('Edonya','Oyakiri');
+// Dembo line
+ac('Derepade','Dembo');
+ac('Dembo','Ofiefa');ac('Dembo','Doutua');ac('Dembo','Diare');ac('Dembo','Ekeinsin');
+// Ofiefa
+ac('Ofiefa','Fezor');ac('Ofiefa','Atiri');ac('Ofiefa','Igbongidi');ac('Ofiefa','Kiritolozi');
+ac('Fezor','Egbehor');ac('Fezor','Sabokena');ac('Fezor','Tare-erebo');
+ac('Egbehor','Epepi-eretenghan');ac('Egbehor','Bralamene');ac('Egbehor','Serabo');
+// Atiri
+ac('Atiri','Ayanka');ac('Atiri','Beke');ac('Atiri','Ekiyounanabo');ac('Atiri','Orubo');
+ac('Orubo','Kirike');ac('Orubo','Ninike');
+ac('Ekiyounanabo','Edale');ac('Edale','Epele');
+ac('Ayanka','Azobibe');ac('Ayanka','Kerede');ac('Ayanka','Arikawei');ac('Ayanka','Ogonimononi');
+ac('Ayanka','Ebogha');ac('Ayanka','Funkon');ac('Ayanka','Mutimibodeke');ac('Ayanka','Efiniyen-garenne');ac('Ayanka','Koidei');ac('Ayanka','Toku');
+ac('Beke','Abugbala');ac('Beke','Geintu');ac('Beke','Brasingbegha');ac('Beke','Wurubou');ac('Beke','Ayela');ac('Beke','Keniotubo');
+ac('Beke','Moyi');ac('Beke','Teigha');ac('Beke','Denyafaowei');
+ac('Abugbala','Ayewaide');ac('Abugbala','Zuokumor');
+ac('Geintu','Boton-owei');ac('Geintu','Diefugha');
+// Igbongidi
+ac('Igbongidi','Fiebehe');ac('Igbongidi','Egboufa');ac('Igbongidi','Fromo');ac('Igbongidi','Daukoro');ac('Igbongidi','Preboye');
+ac('Fiebehe','Emiengbebor');
+ac('Emiengbebor','Diofole');ac('Emiengbebor','Arukububeni');ac('Emiengbebor','Globeni');ac('Emiengbebor','Alimagi');
+ac('Diofole','Mathew');ac('Diofole','Grace');ac('Diofole','Boukoro');ac('Diofole','Ojuma');ac('Diofole','Wilson');
+ac('Mathew','Ebitukami');ac('Mathew','Tamaraubrakemi');ac('Mathew','Ekesakumo');ac('Mathew','Freddy');
+ac('Grace','Timipa');ac('Grace','Ekemeasuode');ac('Grace','Tuawakede');ac('Grace','Denyefa');
+ac('Daukoro','Ombe');ac('Daukoro','Gbongbolu');ac('Daukoro','Lapa');
+ac('Daukoro','Orororeke');ac('Daukoro','Bedeki');
+ac('Daukoro','Ayolo');ac('Daukoro','Ekeka');ac('Daukoro','Ogulawari');ac('Daukoro','Isede');
+ac('Preboye','Nione');ac('Preboye','John_P');ac('Preboye','Lucy');ac('Preboye','Watchnight');ac('Preboye','Isaac');
+ac('Preboye','Ayainmaindi');ac('Preboye','Kperekpe');ac('Preboye','Sita');
+ac('Preboye','Warinimiabofa');
+ac('Preboye','Meeting');ac('Preboye','Douglas');ac('Preboye','Jenny');ac('Preboye','Baby');ac('Preboye','Sunny');ac('Preboye','Ebitini-owei');
+ac('Preboye','Atane');ac('Preboye','Onichar');ac('Preboye','Asaba');
+// Kiritolozi
+ac('Kiritolozi','Arogbo');ac('Kiritolozi','Gbenghabor');ac('Kiritolozi','Brisibe');
+ac('Arogbo','Newyear');ac('Arogbo','Prisini');ac('Newyear','Zidei');
+ac('Brisibe','Krismas');ac('Brisibe','Koko_B');ac('Krismas','Pelleowei');
+// Doutua
+ac('Doutua','Apateigha');ac('Doutua','Bowurubou');
+ac('Apateigha','Tuduo');
+ac('Apateigha','Igbine');ac('Apateigha','Deinne');ac('Apateigha','Korobai');ac('Apateigha','Oyafugha');
+ac('Apateigha','Seikpor');ac('Apateigha','Aboh');ac('Apateigha','Brawaide');
+ac('Tuduo','Ene-okubobo');ac('Tuduo','Akugbene-ere');
+ac('Igbine','Ekpetimine');ac('Igbine','Ebiyekefe');
+ac('Ekpetimine','Adimenzi');
+ac('Ebiyekefe','Binkpor');ac('Ebiyekefe','Christopher');ac('Ebiyekefe','Okpaso');
+ac('Deinne','Sei-obine');ac('Deinne','Amafini');ac('Deinne','Otutufe-ere');ac('Deinne','Azana');ac('Deinne','Gbaye');ac('Deinne','Awurubou');
+ac('Deinne','Seimienkumor');ac('Deinne','Derekumor');ac('Deinne','Firewood');ac('Deinne','Kaiya');
+ac('Deinne','Oge');ac('Deinne','Egbebile');ac('Deinne','Denideni');ac('Deinne','Perekpo-elamene');
+ac('Deinne','Kekon');ac('Deinne','Oyibo_D');ac('Deinne','Dadakiridan');ac('Deinne','Olotu');
+ac('Deinne','Angopommo-ere');
+ac('Oyibo_D','Oyibo Deinne');
+ac('Oyibo Deinne','Hospital Oyibo');ac('Oyibo Deinne','Peter Oyibo');ac('Oyibo Deinne','Esther Oyibo');
+ac('Oyibo Deinne','Ogele Oyibo');ac('Oyibo Deinne','Otu-Yepaybi');ac('Oyibo Deinne','Arenana');
+ac('Oyibo Deinne','Pele');ac('Oyibo Deinne','Augustine Oyibo');
+ac('Oyibo Deinne','Powbeni Oyibo');
+ac('Oyibo Deinne','Izhenzide Oyibo');ac('Oyibo Deinne','Lucky Oyibo');ac('Oyibo Deinne','Polna Oyibo');
+ac('Oyibo Deinne','Akpos Oyibo');ac('Oyibo Deinne','Gideon Oyibo');ac('Oyibo Deinne','Happy Oyibo');
+ac('Oyafugha','Derabebebo');ac('Oyafugha','Otiminigbe');ac('Oyafugha','Arisi');ac('Oyafugha','Lucky_O');ac('Oyafugha','Erekereke');ac('Oyafugha','Jenakevwe');ac('Oyafugha','Philip');
+ac('Seikpor','Eduokumor');ac('Seikpor','Epumokumor');ac('Seikpor','Yanye');
+ac('Epumokumor','Klowei');
+ac('Aboh','Sananagha');ac('Aboh','Ayese');ac('Aboh','Seriagha');
+ac('Seriagha','Education');ac('Seriagha','Nigeria');
+ac('Brawaide','Adaku');
+ac('Bowurubou','Ebegu');ac('Bowurubou','Olokorebai');ac('Bowurubou','Demebide');
+ac('Bowurubou','Miebolowari');ac('Bowurubou','Bosei');ac('Bowurubou','Kayanda');
+ac('Bowurubou','Emomoienren');ac('Bowurubou','Arere');
+ac('Ebegu','Zituade');ac('Ebegu','Adah');
+ac('Olokorebai','Samkara');ac('Olokorebai','Ogele');
+ac('Demebide','Meeting_D');ac('Demebide','Gbenekeme');ac('Demebide','Angokpo');ac('Demebide','Pena-ere');
+ac('Miebolowari','Ayayinbo');ac('Miebolowari','Ekpekumor');ac('Miebolowari','John Ogbe');ac('Miebolowari','Shipi');ac('Miebolowari','Ebiegbode');
+ac('Ayayinbo','Otikpo');
+ac('Ekpekumor','Hitler');ac('Ekpekumor','Okeren');ac('Ekpekumor','Dickson');ac('Ekpekumor','Fullpower');ac('Ekpekumor','Alex');
+ac('John Ogbe','Ubiaze');ac('John Ogbe','Andrew');
+ac('Shipi','Adamo');ac('Shipi','Comfort');ac('Shipi','Vincent');
+ac('Bosei','Mese-owei');ac('Bosei','Mese-eye');ac('Bosei','Gboluseride');ac('Bosei','Duamakeme');
+ac('Kayanda','Fiyeabebebo');ac('Kayanda','Youné');ac('Kayanda','Dauyefugha');ac('Kayanda','Guoerefa');
+ac('Arere','Hausa');ac('Arere','Belougbene');ac('Arere','Emotongha');ac('Arere','Eyearekade');ac('Arere','Owah');ac('Arere','Money');
+// Diare
+ac('Diare','Toweize');ac('Diare','Apiakese');
+ac('Toweize','Ekpe');ac('Toweize','Ekpedi');ac('Toweize','Samufugha');ac('Toweize','Eke');ac('Toweize','Idolo');
+ac('Ekpe','Pueke');ac('Ekpe','Golo');ac('Ekpe','Ebimienkumor');ac('Ekpe','Ekpulu');ac('Ekpe','Bouton-owei');
+ac('Ekpedi','Bekefunbo');
+ac('Samufugha','Funberi');ac('Samufugha','Yineke');ac('Samufugha','Burutu');ac('Samufugha','Ogumpeigha');ac('Samufugha','Ewure');
+ac('Eke','Boubou');ac('Eke','Couple');ac('Eke','Ogedime-ere');ac('Eke','Dauzuo');
+ac('Idolo','Itoko');ac('Idolo','Stella');
+ac('Apiakese','Nemi');ac('Apiakese','Tionbor');ac('Apiakese','Iyetenne');ac('Apiakese','Tuaye');
+ac('Tuaye','Coalman');
+ac('Apiakese','Telemoghan');ac('Apiakese','Diwerenanagha');
+// Ekeinsin
+ac('Ekeinsin','Ignatabaghia');
+ac('Ignatabaghia','Egbepei');ac('Ignatabaghia','Serigbana');ac('Ignatabaghia','Iyorozibai');ac('Ignatabaghia','Mulade');
+
+function buildTree(id,vis=new Set()){
+  if(vis.has(id))return{id,children:[]};
+  vis.add(id);
+  return{id,children:(LINKS.get(id)||[]).map(c=>buildTree(c,vis))};
+}
+const ROOT=buildTree('Agbohor');
+
+let expanded=new Set(['Agbohor']);
+let selectedId=null;
+
+const treeRoot=document.getElementById('treeRoot');
+const detPane=document.getElementById('detailsPane');
+const qInput=document.getElementById('q');
+const countBadge=document.getElementById('resultCount');
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function hlText(t,q){
+  if(!q)return esc(t);
+  return esc(t).replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>');
+}
+
+function buildNodeEl(node,query,vis=new Set()){
+  if(vis.has(node.id))return null;
+  vis.add(node.id);
+  const p=DB[node.id]||{g:'u',note:''};
+  const hasKids=node.children&&node.children.length>0;
+  const isExp=expanded.has(node.id);
+  const isSel=selectedId===node.id;
+  const qLow=query?query.toLowerCase():'';
+  const selfMatch=qLow&&(node.id.toLowerCase().includes(qLow)||(p.note&&p.note.toLowerCase().includes(qLow)));
+
+  const li=document.createElement('li');
+  const row=document.createElement('div');row.className='person-row';
+
+  if(hasKids){
+    const btn=document.createElement('button');btn.className='expand-btn';
+    btn.setAttribute('aria-label',(isExp?'Collapse ':'Expand ')+node.id);
+    btn.innerHTML=isExp?'<i class="ti ti-minus" aria-hidden="true"></i>':'<i class="ti ti-plus" aria-hidden="true"></i>';
+    btn.addEventListener('click',e=>{e.stopPropagation();expanded.has(node.id)?expanded.delete(node.id):expanded.add(node.id);render();});
+    row.appendChild(btn);
+  } else {
+    const sp=document.createElement('div');sp.className='spacer';row.appendChild(sp);
+  }
+
+  const card=document.createElement('div');
+  card.className='card'+(isSel?' selected':'')+(selfMatch&&!isSel?' hl-match':'');
+  card.tabIndex=0;
+  card.setAttribute('role','button');
+  card.setAttribute('aria-label',node.id+(hasKids?', '+node.children.length+' children':'')+', click for details');
+  const gClass=p.g==='m'?'gm':p.g==='f'?'gf':'gu';
+  const gSym=p.g==='m'?'♂':p.g==='f'?'♀':'—';
+  const shortNote=p.note?(p.note.length>90?p.note.slice(0,90)+'…':p.note):'';
+  card.innerHTML=`
+    <div class="card-top">
+      <div class="card-name">${hlText(node.id,qLow)}</div>
+      <span class="gender-pill ${gClass}">${gSym}</span>
+    </div>
+    ${shortNote?`<div class="card-note">${esc(shortNote)}</div>`:''}
+    <div class="card-chips">
+      ${hasKids
+        ?`<span class="cc"><i class="ti ti-users" style="font-size:10px;vertical-align:-1px"></i>&nbsp;${node.children.length}</span>`
+        :`<span class="cc"><i class="ti ti-leaf" style="font-size:10px;vertical-align:-1px"></i>&nbsp;leaf</span>`}
+    </div>`;
+
+  function sel(){selectedId=node.id;showDetails(node.id);render();}
+  card.addEventListener('click',e=>{e.stopPropagation();sel();});
+  card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sel();}});
+  row.appendChild(card);li.appendChild(row);
+
+  if(hasKids&&isExp){
+    const ul=document.createElement('ul');
+    for(const child of node.children){const cEl=buildNodeEl(child,query,vis);if(cEl)ul.appendChild(cEl);}
+    li.appendChild(ul);
+  }
+
+  if(qLow){
+    function hasMatch(n){
+      const pp=DB[n.id]||{};
+      if(n.id.toLowerCase().includes(qLow)||(pp.note&&pp.note.toLowerCase().includes(qLow)))return true;
+      return(n.children||[]).some(c=>hasMatch(c));
+    }
+    if(!hasMatch(node))li.style.display='none';
+  }
+  return li;
+}
+
+function render(){
+  const q=qInput.value.trim();
+  treeRoot.innerHTML='';
+  const ul=document.createElement('ul');
+  const el=buildNodeEl(ROOT,q,new Set());
+  if(el)ul.appendChild(el);
+  treeRoot.appendChild(ul);
+  if(q){
+    const m=Object.keys(DB).filter(k=>k.toLowerCase().includes(q.toLowerCase())||(DB[k].note&&DB[k].note.toLowerCase().includes(q.toLowerCase())));
+    countBadge.textContent=m.length+' match'+(m.length!==1?'es':'');
+  } else {
+    countBadge.textContent=Object.keys(DB).length+' people';
+  }
+}
+
+function findInfo(rootNode,targetId,parent=null){
+  if(rootNode.id===targetId)return{parent,kids:(rootNode.children||[]).map(c=>c.id)};
+  for(const c of(rootNode.children||[])){const r=findInfo(c,targetId,rootNode.id);if(r)return r;}
+  return null;
+}
+
+function showDetails(id){
+  const p=DB[id]||{g:'u',note:''};
+  const info=findInfo(ROOT,id)||{parent:null,kids:[]};
+  const gText=p.g==='m'?'Male ♂':p.g==='f'?'Female ♀':'Gender not recorded';
+  const gIcon=p.g==='m'?'ti-gender-male':p.g==='f'?'ti-gender-female':'ti-help';
+
+  const parentHTML=info.parent
+    ?`<span class="nav-chip" data-id="${esc(info.parent)}">${esc(info.parent)}</span>`
+    :`<span style="color:var(--muted);font-size:11px;font-style:italic">Ancestral root</span>`;
+  const kidsHTML=info.kids.length
+    ?info.kids.map(k=>`<span class="nav-chip" data-id="${esc(k)}">${esc(k)}</span>`).join('')
+    :`<span style="color:var(--muted);font-size:11px;font-style:italic">No children recorded</span>`;
+
+  detPane.innerHTML=`
+    <div class="details-body">
+      <div>
+        <div class="det-name">${esc(id)}</div>
+        <div class="det-gender"><i class="ti ${gIcon}" style="font-size:13px"></i>&nbsp;${gText}</div>
+      </div>
+      <div>
+        <div class="section-label" style="color:var(--green)"><i class="ti ti-git-branch"></i>&nbsp;Lineage</div>
+        <div class="kv-grid">
+          <div class="kv-k"><i class="ti ti-arrow-up" style="font-size:11px"></i>&nbsp;Parent</div>
+          <div class="kv-v"><div class="chip-row">${parentHTML}</div></div>
+          <div class="kv-k"><i class="ti ti-arrow-down" style="font-size:11px"></i>&nbsp;Children</div>
+          <div class="kv-v"><div class="chip-row">${kidsHTML}</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="section-label" style="color:var(--accent)"><i class="ti ti-book"></i>&nbsp;Notes</div>
+        <div class="bio-box">${esc(p.note||'Family member in the Lake Miamia oral records.')}</div>
+      </div>
+      <div class="det-footer"><i class="ti ti-dna" style="font-size:11px;vertical-align:-1px"></i>&nbsp;Based on "Childhood of Lake Miamia" — Ijaw family oral records.</div>
+    </div>`;
+
+  detPane.querySelectorAll('.nav-chip[data-id]').forEach(chip=>{
+    chip.addEventListener('click',()=>{
+      const navId=chip.dataset.id;
+      selectedId=navId;
+      expanded.add(navId);
+      function ensurePath(n,target,path=[]){
+        if(n.id===target)return path;
+        for(const c of(n.children||[])){const r=ensurePath(c,target,[...path,n.id]);if(r)return r;}
+        return null;
+      }
+      const path=ensurePath(ROOT,navId);
+      if(path)path.forEach(pid=>expanded.add(pid));
+      showDetails(navId);render();
+      setTimeout(()=>{const el=document.querySelector('.card.selected');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},80);
+    });
+  });
+}
+
+function expandAll(n){expanded.add(n.id);(n.children||[]).forEach(expandAll);}
+document.getElementById('btnExpand').addEventListener('click',()=>{expandAll(ROOT);render();});
+document.getElementById('btnCollapse').addEventListener('click',()=>{expanded.clear();expanded.add('Agbohor');render();});
+document.getElementById('btnClear').addEventListener('click',()=>{qInput.value='';render();});
+qInput.addEventListener('input',()=>render());
+
+detPane.innerHTML=`
+  <div class="details-body">
+    <div class="empty-state">
+      <i class="ti ti-tree" style="font-size:30px;color:var(--green);display:block;margin-bottom:10px"></i>
+      Click any family card to view parent, children, and cultural notes.<br><br>
+      <span style="font-size:11px;opacity:.6">Full narrative included: Agbohor, Derepade, Ofiefa, Atiri, Igbongidi, Dautua, Diare, Ekeinsin and all descendants.</span>
+    </div>
+    <div class="det-footer"><i class="ti ti-dna" style="font-size:11px;vertical-align:-1px"></i>&nbsp;Based on "Childhood of Lake Miamia" — Ijaw family oral records.</div>
+  </div>`;
+render();
+showDetails('Agbohor');
+</script>
+</body>
+</html>

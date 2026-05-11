@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agbohor Family Tree — Lake Miamia Benefactor Lineage</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<style>
+  :root {
+    --ink: #1a0a00;
+    --parchment: #f5e6c8;
+    --parchment-dark: #e8d5a3;
+    --gold: #b8860b;
+    --gold-light: #d4a017;
+    --gold-bright: #ffd700;
+    --rust: #8b3a00;
+    --cream: #fdf6e3;
+    --male-fill: #2c4a7c;
+    --male-stroke: #4a7ab5;
+    --female-fill: #7c2c4a;
+    --female-stroke: #b54a7a;
+    --unknown-fill: #3d3520;
+    --unknown-stroke: #8a7a45;
+    --link-color: rgba(184,134,11,0.4);
+    --shadow: rgba(26,10,0,0.5);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--ink);
+    font-family: 'EB Garamond', serif;
+    color: var(--parchment);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* Texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.4;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 70px;
+    background: linear-gradient(180deg, #0d0500 0%, rgba(13,5,0,0.95) 100%);
+    border-bottom: 1px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    z-index: 100;
+    box-shadow: 0 4px 30px rgba(184,134,11,0.15);
+  }
+
+  .header-title {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .header-title h1 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.1rem;
+    color: var(--gold-bright);
+    letter-spacing: 0.08em;
+    text-shadow: 0 0 20px rgba(255,215,0,0.4);
+  }
+
+  .header-title p {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    color: var(--parchment-dark);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .search-wrap {
+    position: relative;
+  }
+
+  .search-wrap input {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(184,134,11,0.4);
+    border-radius: 4px;
+    color: var(--parchment);
+    font-family: 'EB Garamond', serif;
+    font-size: 0.9rem;
+    padding: 6px 32px 6px 12px;
+    width: 220px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-wrap input::placeholder { color: rgba(245,230,200,0.4); }
+  .search-wrap input:focus { border-color: var(--gold-light); }
+
+  .search-wrap svg {
+    position: absolute;
+    right: 10px; top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.5;
+  }
+
+  .btn {
+    background: rgba(184,134,11,0.15);
+    border: 1px solid rgba(184,134,11,0.5);
+    border-radius: 4px;
+    color: var(--gold-light);
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn:hover {
+    background: rgba(184,134,11,0.3);
+    border-color: var(--gold-bright);
+    color: var(--gold-bright);
+  }
+
+  /* ── LEGEND ── */
+  .legend {
+    position: fixed;
+    bottom: 24px; left: 24px;
+    background: rgba(13,5,0,0.9);
+    border: 1px solid rgba(184,134,11,0.3);
+    border-radius: 6px;
+    padding: 12px 16px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .legend-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 2px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: var(--parchment-dark);
+  }
+
+  .legend-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    border: 2px solid;
+    flex-shrink: 0;
+  }
+
+  .legend-dot.male { background: var(--male-fill); border-color: var(--male-stroke); }
+  .legend-dot.female { background: var(--female-fill); border-color: var(--female-stroke); }
+  .legend-dot.unknown { background: var(--unknown-fill); border-color: var(--unknown-stroke); }
+
+  /* ── ZOOM CONTROLS ── */
+  .zoom-controls {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 100;
+  }
+
+  .zoom-btn {
+    width: 36px; height: 36px;
+    background: rgba(13,5,0,0.9);
+    border: 1px solid rgba(184,134,11,0.4);
+    border-radius: 4px;
+    color: var(--gold-light);
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .zoom-btn:hover {
+    background: rgba(184,134,11,0.2);
+    border-color: var(--gold-bright);
+  }
+
+  /* ── INFO PANEL ── */
+  #info-panel {
+    position: fixed;
+    top: 80px; right: 20px;
+    width: 260px;
+    background: rgba(13,5,0,0.95);
+    border: 1px solid rgba(184,134,11,0.4);
+    border-radius: 8px;
+    padding: 18px;
+    z-index: 100;
+    display: none;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+    animation: panelIn 0.2s ease;
+  }
+
+  @keyframes panelIn {
+    from { opacity: 0; transform: translateX(10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  #info-panel.visible { display: block; }
+
+  #info-panel .panel-name {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    color: var(--gold-bright);
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+
+  #info-panel .panel-gender {
+    font-size: 0.75rem;
+    color: var(--parchment-dark);
+    opacity: 0.7;
+    margin-bottom: 10px;
+    font-style: italic;
+    font-family: 'EB Garamond', serif;
+  }
+
+  #info-panel .panel-note {
+    font-size: 0.82rem;
+    color: var(--parchment);
+    line-height: 1.5;
+    border-top: 1px solid rgba(184,134,11,0.2);
+    padding-top: 10px;
+  }
+
+  #info-panel .panel-children {
+    margin-top: 10px;
+    font-size: 0.78rem;
+    color: var(--parchment-dark);
+  }
+
+  #info-panel .panel-children strong {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  #close-panel {
+    position: absolute;
+    top: 10px; right: 12px;
+    background: none;
+    border: none;
+    color: var(--gold);
+    cursor: pointer;
+    font-size: 1rem;
+    opacity: 0.6;
+  }
+  #close-panel:hover { opacity: 1; }
+
+  /* ── SVG TREE ── */
+  #tree-container {
+    position: fixed;
+    inset: 70px 0 0 0;
+    overflow: hidden;
+  }
+
+  svg#tree-svg {
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+  }
+
+  svg#tree-svg:active { cursor: grabbing; }
+
+  .link {
+    fill: none;
+    stroke: var(--link-color);
+    stroke-width: 1.5px;
+  }
+
+  .node circle {
+    stroke-width: 2px;
+    cursor: pointer;
+    transition: r 0.15s, filter 0.15s;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+  }
+
+  .node circle:hover {
+    filter: drop-shadow(0 0 8px rgba(255,215,0,0.6));
+  }
+
+  .node.male circle { fill: var(--male-fill); stroke: var(--male-stroke); }
+  .node.female circle { fill: var(--female-fill); stroke: var(--female-stroke); }
+  .node.unknown circle { fill: var(--unknown-fill); stroke: var(--unknown-stroke); }
+
+  .node text {
+    font-family: 'EB Garamond', serif;
+    font-size: 11px;
+    fill: var(--parchment);
+    pointer-events: none;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+  }
+
+  .node.collapsed circle::after { content: '+'; }
+
+  .node.highlighted circle {
+    stroke: var(--gold-bright) !important;
+    stroke-width: 3px;
+    filter: drop-shadow(0 0 12px rgba(255,215,0,0.9));
+  }
+
+  .node.dimmed circle { opacity: 0.25; }
+  .node.dimmed text { opacity: 0.25; }
+  .link.dimmed { opacity: 0.1; }
+
+  /* Generation label */
+  .gen-label {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    fill: rgba(184,134,11,0.35);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* Root decoration */
+  .root-ring {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 1px;
+    opacity: 0.5;
+  }
+
+  /* Count badge */
+  #count-badge {
+    position: fixed;
+    top: 80px; left: 24px;
+    background: rgba(13,5,0,0.85);
+    border: 1px solid rgba(184,134,11,0.3);
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    z-index: 100;
+  }
+
+  /* Search results highlight */
+  .node.search-match circle {
+    stroke: #ffd700 !important;
+    stroke-width: 3px;
+    filter: drop-shadow(0 0 10px rgba(255,215,0,0.8));
+  }
+
+  /* Decorative border */
+  .corner-decoration {
+    position: fixed;
+    width: 60px; height: 60px;
+    opacity: 0.3;
+    pointer-events: none;
+    z-index: 50;
+  }
+  .corner-decoration.tl { top: 70px; left: 0; }
+  .corner-decoration.tr { top: 70px; right: 0; transform: scaleX(-1); }
+
+  /* Tooltip */
+  #tooltip {
+    position: fixed;
+    background: rgba(13,5,0,0.95);
+    border: 1px solid var(--gold);
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-family: 'EB Garamond', serif;
+    font-size: 0.82rem;
+    color: var(--parchment);
+    pointer-events: none;
+    z-index: 200;
+    display: none;
+    max-width: 200px;
+    line-height: 1.4;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--ink); }
+  ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-title">
+    <h1>Agbohor Family Tree</h1>
+    <p>Lake Miamia Benefactor Lineage &mdash; Offogbene</p>
+  </div>
+  <div class="header-controls">
+    <div class="search-wrap">
+      <input type="text" id="search-input" placeholder="Search by name…" autocomplete="off">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+    </div>
+    <button class="btn" id="expand-all">Expand All</button>
+    <button class="btn" id="collapse-all">Collapse</button>
+    <button class="btn" id="reset-view">Reset View</button>
+  </div>
+</header>
+
+<div id="count-badge">0 members</div>
+
+<div id="tree-container">
+  <svg id="tree-svg"></svg>
+</div>
+
+<div id="info-panel">
+  <button id="close-panel">✕</button>
+  <div class="panel-name" id="panel-name"></div>
+  <div class="panel-gender" id="panel-gender"></div>
+  <div class="panel-note" id="panel-note"></div>
+  <div class="panel-children" id="panel-children"></div>
+</div>
+
+<div class="legend">
+  <div class="legend-title">Legend</div>
+  <div class="legend-item"><div class="legend-dot male"></div> Male</div>
+  <div class="legend-item"><div class="legend-dot female"></div> Female</div>
+  <div class="legend-item"><div class="legend-dot unknown"></div> Unknown / Unspecified</div>
+</div>
+
+<div class="zoom-controls">
+  <button class="zoom-btn" id="zoom-in">+</button>
+  <button class="zoom-btn" id="zoom-out">−</button>
+  <button class="zoom-btn" id="zoom-fit" title="Fit to screen" style="font-size:0.7rem;font-family:'Cinzel',serif;">⊡</button>
+</div>
+
+<div id="tooltip"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  FAMILY DATA
+// ══════════════════════════════════════════════════════
+const RAW = {
+  name:"AGBOHOR", gender:"f", note:"Root ancestor. Married at Amabulou, then moved to Azagbene.",
+  children:[
+    { name:"AZANAI", gender:"m", note:"Elder son of Agbohor, came from Amabulou",
+      children:[
+        { name:"IKPIDIPERE", gender:"f", note:"Daughter of Azanai, married at Oborotu",
+          children:[
+            { name:"OKOUN", gender:"f", note:"Married a man in Senware",
+              children:[
+                { name:"GBAZI", gender:"f", note:"Married at Aghoro",
+                  children:[
+                    { name:"FUOBIRILAGHA", gender:"f" },
+                    { name:"FUOH / FUGHO", gender:"f",
+                      children:[
+                        { name:"OGBOLO", gender:"f", note:"Married at Egrangbene",
+                          children:[
+                            { name:"DEBEKEME", gender:"f" },
+                            { name:"TWONBEKE", gender:"f" },
+                            { name:"TWONTORO", gender:"f",
+                              children:[
+                                { name:"TEIBUGHA", gender:"f", note:"Married at Ayakoromo",
+                                  children:[ { name:"OKUS", gender:"m" } ] },
+                                { name:"ABINGI", gender:"m", note:"From Ndoro marriage" }
+                              ]
+                            }
+                          ]
+                        },
+                        { name:"KOREDE", gender:"f" },
+                        { name:"BRUMODE", gender:"f" }
+                      ]
+                    },
+                    { name:"KOREBO", gender:"f" }
+                  ]
+                },
+                { name:"SIBEBO", gender:"?" },
+                { name:"BROBO", gender:"?" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    { name:"NDUUNOWEI", gender:"m", note:"Son from Azagbene marriage with Ndikumor" },
+    { name:"DEREPADE", gender:"f", note:"Daughter from Azagbene marriage with Ndikumor",
+      children:[
+        { name:"Unknown Girl", gender:"f", note:"Born outside wedlock at Azagbene; grew up to marry at Aghor",
+          children:[
+            { name:"EBI", gender:"m" },
+            { name:"PEREWARE", gender:"f", note:"Grandmother of Fanty; married Youduba",
+              children:[
+                { name:"OBOFINI", gender:"f" },
+                { name:"FORCADOS", gender:"m" },
+                { name:"KOROFIE", gender:"m" },
+                { name:"KOKO", gender:"f" }
+              ]
+            }
+          ]
+        },
+        { name:"KOKOBAITUBO", gender:"f", note:"By Okore, son of Ogisi. Married at Isaba.",
+          children:[
+            { name:"MIENMENEYAI", gender:"m",
+              children:[
+                { name:"DISI", gender:"f", note:"Grandchild of Mienmeneyai" },
+                { name:"DEINKOROGHA", gender:"f", note:"Grandchild of Mienmeneyai" }
+              ]
+            },
+            { name:"NIMINE", gender:"m", note:"Married at Obotebe",
+              children:[
+                { name:"EGAN", gender:"m",
+                  children:[
+                    { name:"TIKPI", gender:"?" }, { name:"SOLEI", gender:"?" }, { name:"GUEMBE", gender:"?" },
+                    { name:"EGENITIMI-EBIBO", gender:"?", note:"By Ndoro wife" },
+                    { name:"KAKI", gender:"?" },
+                    { name:"DAUWARE-EYEGHA", gender:"m" },
+                    { name:"AGBAIDO", gender:"m" }
+                  ]
+                }
+              ]
+            },
+            { name:"EBI-EGBERI", gender:"m", note:"Married Urhobo woman",
+              children:[
+                { name:"EDONYA", gender:"m",
+                  children:[ { name:"OYAKIRI", gender:"?" } ]
+                }
+              ]
+            }
+          ]
+        },
+        { name:"DEMBO", gender:"m", note:"Son by Okore — head of the Dembo Family Line",
+          children:[
+            { name:"OFIEFA", gender:"f", note:"Dembo's daughter. First married at Orugbene; later at Ogulagha/Gbekebor.",
+              children:[
+                { name:"FEZOR", gender:"?", note:"By first husband at Orugbene",
+                  children:[
+                    { name:"EGBEHO", gender:"m",
+                      children:[
+                        { name:"EGBEHOR", gender:"m", note:"Married Buotu at Obotebe",
+                          children:[
+                            { name:"EPEPI-ERETENGHAN", gender:"m" },
+                            { name:"BRALAMENE", gender:"m" },
+                            { name:"SERABO", gender:"f" }
+                          ]
+                        }
+                      ]
+                    },
+                    { name:"SABOKENA", gender:"?" },
+                    { name:"TARE-EREBO", gender:"?" }
+                  ]
+                },
+                { name:"ATIRI (MAMA ATIRI)", gender:"f", note:"By Gaigai at Ogulagha/Gbekebor",
+                  children:[
+                    { name:"AYANKA", gender:"m", note:"Elder son of Atiri & Kpankpanda",
+                      children:[
+                        { name:"AZOBIBE", gender:"m", note:"1st wife at Obotebe" },
+                        { name:"KEREDE", gender:"m", note:"1st wife at Obotebe" },
+                        { name:"ARIKAWEI", gender:"m", note:"1st wife at Obotebe" },
+                        { name:"OGONIMONONI", gender:"m", note:"1st wife at Obotebe" },
+                        { name:"EBOGHA", gender:"m", note:"2nd wife Ebirere from Aghoro" },
+                        { name:"FUNKON", gender:"m", note:"2nd wife Ebirere" },
+                        { name:"MUTIMIBODEKE", gender:"m", note:"2nd wife Ebirere" },
+                        { name:"EFINIYEN-GARENNE", gender:"f", note:"2nd wife Ebirere" },
+                        { name:"KOIDEI", gender:"m", note:"2nd wife Ebirere" },
+                        { name:"TOKU", gender:"?", note:"3rd wife at Ayakoromo" }
+                      ]
+                    },
+                    { name:"BEKE", gender:"m", note:"Second son of Atiri & Kpankpanda",
+                      children:[
+                        { name:"GEINTU", gender:"f", note:"1st wife Teighe",
+                          children:[
+                            { name:"BOTON-OWEI", gender:"m" },
+                            { name:"DIEFUGHA", gender:"f" }
+                          ]
+                        },
+                        { name:"BRASINGBEGHA", gender:"f" },
+                        { name:"WURUBOU", gender:"f" },
+                        { name:"AYELA", gender:"m" },
+                        { name:"KENIOTUBO", gender:"f" },
+                        { name:"ABUGBALA", gender:"m", note:"Eldest son of Beke",
+                          children:[
+                            { name:"AYEWAIDE", gender:"f" },
+                            { name:"ZUOKUMOR", gender:"m" }
+                          ]
+                        },
+                        { name:"MOYI", gender:"m", note:"2nd wife at Ogbe-ijoh" },
+                        { name:"TEIGHA", gender:"f", note:"2nd wife at Ogbe-ijoh" },
+                        { name:"DENYAFAOWEI", gender:"m", note:"2nd wife at Ogbe-ijoh" }
+                      ]
+                    },
+                    { name:"EKIYOUNANABO", gender:"f", note:"Daughter of Atiri & Kpankpanda",
+                      children:[
+                        { name:"EDALE", gender:"?",
+                          children:[ { name:"EPELE", gender:"?" } ]
+                        }
+                      ]
+                    },
+                    { name:"ORUBO", gender:"?", note:"By Kawei (younger brother of Kpankpanda), after Kpankpanda's death",
+                      children:[
+                        { name:"KIRIKE", gender:"?" },
+                        { name:"NINIKE", gender:"?" }
+                      ]
+                    }
+                  ]
+                },
+                { name:"IGBONGIDI", gender:"f", note:"By Gaigai. Married Olioko of Ogbe.",
+                  children:[
+                    { name:"FIEBEHE", gender:"f",
+                      children:[
+                        { name:"EMIENGBEBOR", gender:"m", note:"By Suweide at Gbekebor",
+                          children:[
+                            { name:"DIOFOLE", gender:"m",
+                              children:[
+                                { name:"MATHEW", gender:"m", note:"By Iyrai Asih of Oporoza",
+                                  children:[
+                                    { name:"EBITUKAMI", gender:"?" },
+                                    { name:"TAMARAUBRAKEMI", gender:"?" },
+                                    { name:"EKESAKUMO", gender:"?" },
+                                    { name:"FREDDY", gender:"m" }
+                                  ]
+                                },
+                                { name:"GRACE DIOFOLE", gender:"f",
+                                  children:[
+                                    { name:"TIMIPA", gender:"?" },
+                                    { name:"EKEMEASUODE", gender:"?" },
+                                    { name:"TUAWAKEDE", gender:"?" },
+                                    { name:"DENYEFA", gender:"?" }
+                                  ]
+                                },
+                                { name:"BOUKORO", gender:"?" },
+                                { name:"OJUMA", gender:"m" },
+                                { name:"WILSON", gender:"m" }
+                              ]
+                            },
+                            { name:"ARUKUBUBENI", gender:"f" },
+                            { name:"GLOBENI", gender:"m" },
+                            { name:"ALIMAGI", gender:"m" }
+                          ]
+                        }
+                      ]
+                    },
+                    { name:"EGBOUFA", gender:"f", note:"No children" },
+                    { name:"FROMO", gender:"f", note:"No children" },
+                    { name:"DAUKORO", gender:"m",
+                      children:[
+                        { name:"OMBE", gender:"f", note:"By Abere of Odimodi" },
+                        { name:"GBONGBOLU", gender:"m", note:"By Abere of Odimodi" },
+                        { name:"LAPA", gender:"m", note:"By Abere of Odimodi" },
+                        { name:"OROROREKE", gender:"m", note:"By wife at Obotebe" },
+                        { name:"BEDEKI", gender:"?", note:"By wife from Orugbene" },
+                        { name:"PAINYA", gender:"?", note:"Heir of Daukoru" },
+                        { name:"ISEDE", gender:"?", note:"Heir of Daukoru; by Lelezi" },
+                        { name:"AYOLO", gender:"m", note:"By Igeni of Obotebe" },
+                        { name:"EKEKA", gender:"m", note:"By Igeni of Obotebe" },
+                        { name:"OGULAWARI", gender:"m", note:"By Igeni of Obotebe" }
+                      ]
+                    },
+                    { name:"PREBOYE", gender:"m",
+                      children:[
+                        { name:"NIONE", gender:"m", note:"By Ogunu-wari of Izon-borotu" },
+                        { name:"JOHN", gender:"m", note:"By Ogunu-wari" },
+                        { name:"LUCY", gender:"f", note:"By Ogunu-wari" },
+                        { name:"WATCHNIGHT", gender:"f", note:"By Ogunu-wari" },
+                        { name:"ISAAC", gender:"m", note:"By Ogunu-wari" },
+                        { name:"AYAINMAINDI", gender:"m", note:"By Baimoghan of Obotebe" },
+                        { name:"KPEREKPE", gender:"f", note:"By Baimoghan" },
+                        { name:"SITA", gender:"f", note:"By Baimoghan" },
+                        { name:"WARINIMIABOFA", gender:"f", note:"By Agnes of Owwere" },
+                        { name:"MEETING", gender:"f", note:"By Oro of Obotebe" },
+                        { name:"DOUGLAS", gender:"m", note:"By Oro" },
+                        { name:"JENNY", gender:"f", note:"By Oro" },
+                        { name:"BABY", gender:"f", note:"By Oro" },
+                        { name:"SUNNY", gender:"m", note:"By Oro" },
+                        { name:"EBITINI-OWEI", gender:"m", note:"By Oro" },
+                        { name:"ATANE", gender:"m", note:"By Zipude of Obotebe" },
+                        { name:"ONICHAR", gender:"?", note:"By Zipude" },
+                        { name:"ASABA", gender:"?", note:"By Gedi of Obotebe" }
+                      ]
+                    }
+                  ]
+                },
+                { name:"KIRITOLOZI", gender:"m", note:"By Gaigai",
+                  children:[
+                    { name:"AROGBO", gender:"m", note:"From Obotebe wife",
+                      children:[
+                        { name:"NEWYEAR", gender:"m",
+                          children:[ { name:"ZIDEI", gender:"?" } ]
+                        },
+                        { name:"PRISINI", gender:"m" }
+                      ]
+                    },
+                    { name:"GBENGHABOR", gender:"m", note:"From Obotebe wife" },
+                    { name:"BRISIBE", gender:"?", note:"From Ogbe wife",
+                      children:[
+                        { name:"KRISMAS", gender:"?",
+                          children:[ { name:"PELLEOWEI", gender:"?" } ]
+                        },
+                        { name:"KOKO", gender:"?" }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            { name:"DOUTUA", gender:"m", note:"Son of Dembo",
+              children:[
+                { name:"APATEIGHA", gender:"m", note:"By Susumarau from Agge",
+                  children:[
+                    { name:"TUDUO", gender:"m", note:"By 1st wife Abekubu of Obotebe",
+                      children:[
+                        { name:"ENE-OKUBOBO", gender:"?" },
+                        { name:"AKUGBENE-ERE", gender:"?" }
+                      ]
+                    },
+                    { name:"IGBINE", gender:"f", note:"By 2nd wife Timarau of Gbekebor",
+                      children:[
+                        { name:"EKPETIMINE", gender:"m", note:"By Krikrowei of Orugbene",
+                          children:[ { name:"ADIMENZI", gender:"?", note:"By Epeni of Gbekebor" } ]
+                        },
+                        { name:"EBIYEKEFE", gender:"f",
+                          children:[
+                            { name:"BINKPOR", gender:"?", note:"By Andasei of Egrangbene" },
+                            { name:"CHRISTOPHER", gender:"?", note:"Formerly called Young; by Andasei" },
+                            { name:"OKPASO", gender:"?", note:"By Fiyaikebena after return to Obotebe" }
+                          ]
+                        }
+                      ]
+                    },
+                    { name:"DEINNE", gender:"m", note:"By 2nd wife Timarau. Had five wives.",
+                      children:[
+                        { name:"SEI-OBINE", gender:"?", note:"By 1st wife Omukokor of Obotebe" },
+                        { name:"AMAFINI", gender:"?" },
+                        { name:"OTUTUFE-ERE", gender:"?" },
+                        { name:"AZANA", gender:"?" },
+                        { name:"GBAYE", gender:"?" },
+                        { name:"AWURUBOU", gender:"?" },
+                        { name:"SEIMIENKUMOR", gender:"?", note:"By 2nd wife Otasu of Ekoronta" },
+                        { name:"DEREKUMOR", gender:"?" },
+                        { name:"FIREWOOD", gender:"?" },
+                        { name:"KAIYA", gender:"?" },
+                        { name:"OGE", gender:"?", note:"By 3rd wife Brade of Obotebe" },
+                        { name:"EGBEBILE", gender:"?" },
+                        { name:"DENIDENI", gender:"?" },
+                        { name:"PEREKPO-ELAMENE", gender:"?" },
+                        { name:"KEKON", gender:"?", note:"By 4th wife Bete from Egbo" },
+                        { name:"OYIBO DEINNE", gender:"m", note:"By 4th wife Bete from Egbo. Married OT at Obotebe.",
+                          children:[
+                            { name:"HOSPITAL OYIBO", gender:"m", note:"By wife OT" },
+                            { name:"PETER OYIBO", gender:"m", note:"By wife OT" },
+                            { name:"ESTHER OYIBO", gender:"f", note:"By wife OT" },
+                            { name:"OGELE OYIBO", gender:"m", note:"By wife OT" },
+                            { name:"AUGUSTINE OYIBO", gender:"m", note:"By wife OT" },
+                            { name:"POWBENI OYIBO", gender:"?", note:"By 1st wife Ohwontan-ere of Gbekebor" },
+                            { name:"IZHENZIDE OYIBO", gender:"?", note:"Godwin Oyibo line (Oghulagha/Ohbotobo)" },
+                            { name:"LUCKY OYIBO", gender:"?", note:"Godwin Oyibo line" },
+                            { name:"POLNA OYIBO", gender:"?", note:"Godwin Oyibo line" },
+                            { name:"AKPOS OYIBO", gender:"?", note:"Godwin Oyibo line" },
+                            { name:"GIDEON OYIBO", gender:"m", note:"Godwin Oyibo line" },
+                            { name:"HAPPY OYIBO", gender:"?", note:"Godwin Oyibo line" }
+                          ]
+                        },
+                        { name:"DADAKIRIDAN", gender:"?" },
+                        { name:"OLOTU", gender:"?" },
+                        { name:"ANGOPOMMO-ERE", gender:"?", note:"By 5th wife Dryglin of Obotebe" }
+                      ]
+                    },
+                    { name:"KOROBAI", gender:"m", note:"By 2nd wife Timarau" },
+                    { name:"OYAFUGHA", gender:"m", note:"By 2nd wife Timarau",
+                      children:[
+                        { name:"DERABEBEBO", gender:"?", note:"By Vesu of Evwreni" },
+                        { name:"OTIMINIGBE", gender:"?" },
+                        { name:"ARISI", gender:"?" },
+                        { name:"LUCKY", gender:"?" },
+                        { name:"EREKEREKE", gender:"?" },
+                        { name:"JENAKEVWE", gender:"?" },
+                        { name:"PHILIP", gender:"m", note:"By Akabor of Orugbene" }
+                      ]
+                    },
+                    { name:"SEIKPOR", gender:"m", note:"By 3rd wife Erame of Oguforu",
+                      children:[
+                        { name:"EDUOKUMOR", gender:"f" },
+                        { name:"EPUMOKUMOR", gender:"m",
+                          children:[ { name:"KLOWEI", gender:"m" } ]
+                        },
+                        { name:"YANYE", gender:"m",
+                          children:[ { name:"LUCKY", gender:"f" } ]
+                        }
+                      ]
+                    },
+                    { name:"ABOH", gender:"m", note:"By 3rd wife Erame",
+                      children:[
+                        { name:"SANANAGHA", gender:"f" },
+                        { name:"AYESE", gender:"f" },
+                        { name:"SERIAGHA", gender:"?", note:"By 2nd wife of Aboh",
+                          children:[
+                            { name:"EDUCATION", gender:"m" },
+                            { name:"NIGERIA", gender:"f" }
+                          ]
+                        }
+                      ]
+                    },
+                    { name:"BRAWAIYA", gender:"m", note:"By 3rd wife Erame",
+                      children:[ { name:"ADAKU", gender:"m" } ]
+                    }
+                  ]
+                },
+                { name:"BOWURUBOU", gender:"m", note:"By Seigha from Ayakoromo. Married Otujewwen from Igbo-Ide.",
+                  children:[
+                    { name:"EBEGU", gender:"m",
+                      children:[
+                        { name:"ZITUADE", gender:"?" },
+                        { name:"ADAH", gender:"?" }
+                      ]
+                    },
+                    { name:"OLOKOREBAI", gender:"f",
+                      children:[
+                        { name:"SAMKARA", gender:"?" },
+                        { name:"OGELE", gender:"?" }
+                      ]
+                    },
+                    { name:"DEMEBIDE", gender:"m",
+                      children:[
+                        { name:"MEETING", gender:"?" },
+                        { name:"GBENEKEME", gender:"?" },
+                        { name:"ANGOKPO", gender:"?" },
+                        { name:"PENA-ERE", gender:"?" }
+                      ]
+                    },
+                    { name:"MIEBOLOWARI", gender:"m", note:"Married Kikidi of Obotebe",
+                      children:[
+                        { name:"AYAYINBO", gender:"f",
+                          children:[ { name:"OTIKPO", gender:"m", note:"Former Inspector of Police" } ]
+                        },
+                        { name:"EKPEKUMOR", gender:"f",
+                          children:[
+                            { name:"HITLER", gender:"m" },
+                            { name:"OKEREN", gender:"m", note:"Highness of Obotebe" },
+                            { name:"DICKSON", gender:"m" },
+                            { name:"FULLPOWER", gender:"m" },
+                            { name:"ALEX", gender:"m" }
+                          ]
+                        },
+                        { name:"JOHN OGBE", gender:"m",
+                          children:[
+                            { name:"UBIAZE", gender:"?" },
+                            { name:"ANDREW", gender:"m" }
+                          ]
+                        },
+                        { name:"SHIPI (SIPI)", gender:"m",
+                          children:[
+                            { name:"PERMIT", gender:"?" },
+                            { name:"ADAMO", gender:"f" },
+                            { name:"COMFORT", gender:"f" },
+                            { name:"VINCET", gender:"m", note:"Accountant BLG" }
+                          ]
+                        },
+                        { name:"EBIEGBODE", gender:"f" }
+                      ]
+                    },
+                    { name:"BOSEI", gender:"f",
+                      children:[
+                        { name:"MESE-OWEI", gender:"?" },
+                        { name:"MESE-EYE", gender:"?" },
+                        { name:"GBOLUSERIDE", gender:"?" },
+                        { name:"DUAMAKEME", gender:"?" }
+                      ]
+                    },
+                    { name:"KAYANDA", gender:"f",
+                      children:[
+                        { name:"FIYEABEBEBO", gender:"?" },
+                        { name:"YOUNE", gender:"?" },
+                        { name:"DAUYEFUGHA", gender:"?" },
+                        { name:"GUOEREFA", gender:"?" }
+                      ]
+                    },
+                    { name:"EMOMOIENREN", gender:"m", note:"No children" },
+                    { name:"ARERE", gender:"f",
+                      children:[
+                        { name:"HAUSA", gender:"?" },
+                        { name:"BELOUGBENE", gender:"?" },
+                        { name:"EMOTONGHA", gender:"?" },
+                        { name:"EYEAREKADE", gender:"?" },
+                        { name:"OWAH", gender:"?" },
+                        { name:"MONEY", gender:"?" }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            { name:"DIARE", gender:"m", note:"Son of Dembo. Married Agliaye (uncle's widow).",
+              children:[
+                { name:"TOWEIZE", gender:"f",
+                  children:[
+                    { name:"EKPE", gender:"m", note:"By Peleide of Ogisibodo (relationship ended by family protest)",
+                      children:[
+                        { name:"PUEKE", gender:"f" },
+                        { name:"GOLO", gender:"f" },
+                        { name:"EBIMIENKUMOR", gender:"f" },
+                        { name:"EKPULU", gender:"m" },
+                        { name:"BOUTON-OWEI", gender:"m", note:"By wife from Obotebe" }
+                      ]
+                    },
+                    { name:"EKPEDI", gender:"f", note:"By Gbadia at Abadegbene",
+                      children:[ { name:"BEKEFUNBO", gender:"f", note:"Married at Isaba" } ]
+                    },
+                    { name:"SAMUFUGHA", gender:"f", note:"By Gbadia",
+                      children:[
+                        { name:"FUNBERI", gender:"m", note:"By Egbongha" },
+                        { name:"YINEKE", gender:"m" },
+                        { name:"BURUTU", gender:"f" },
+                        { name:"OGUMPEIGHA", gender:"m" },
+                        { name:"EWURE", gender:"m" }
+                      ]
+                    },
+                    { name:"EKE", gender:"f", note:"By Gbadia",
+                      children:[
+                        { name:"BOUBOU", gender:"m", note:"By Okoloru" },
+                        { name:"COUPLE", gender:"m" },
+                        { name:"OGEDIME-ERE", gender:"f" },
+                        { name:"DAUZUO", gender:"f" }
+                      ]
+                    },
+                    { name:"IDOLO", gender:"m", note:"By Gbadia",
+                      children:[
+                        { name:"ITOKO", gender:"m" },
+                        { name:"STELLA", gender:"f", note:"By Pikini of Isaba" }
+                      ]
+                    }
+                  ]
+                },
+                { name:"APIAKESE", gender:"m",
+                  children:[
+                    { name:"NEMI", gender:"m", note:"By wife at Ayakoromo" },
+                    { name:"TIONBOR", gender:"m" },
+                    { name:"IYETENNE", gender:"m" },
+                    { name:"TUAYE", gender:"?",
+                      children:[ { name:"COALMAN", gender:"?", note:"By Edonkumor of Ayakoromo" } ]
+                    },
+                    { name:"TELEMOGHAN", gender:"?", note:"By Oruteiseigha of Asiyaiware" },
+                    { name:"DIWERENANAGHA", gender:"?" }
+                  ]
+                }
+              ]
+            },
+            { name:"EKEINSIN", gender:"m", note:"Last son of Dembo & Edeme",
+              children:[
+                { name:"IGNATABAGHIA", gender:"?", note:"By Waresou",
+                  children:[
+                    { name:"EGBEPEI", gender:"?", note:"By Pananawei" },
+                    { name:"SERIGBANA", gender:"?" },
+                    { name:"IYOROZIBAI", gender:"?" },
+                    { name:"MULADE", gender:"?" }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+};
+
+// ══════════════════════════════════════════════════════
+//  D3 TREE SETUP
+// ══════════════════════════════════════════════════════
+const svg = d3.select("#tree-svg");
+const container = document.getElementById("tree-container");
+const g = svg.append("g").attr("class","tree-root");
+
+const zoom = d3.zoom()
+  .scaleExtent([0.05, 3])
+  .on("zoom", e => g.attr("transform", e.transform));
+
+svg.call(zoom);
+
+// Count nodes
+let totalNodes = 0;
+function countNodes(n){ totalNodes++; if(n.children) n.children.forEach(countNodes); }
+countNodes(RAW);
+document.getElementById("count-badge").textContent = totalNodes + " family members";
+
+// Build hierarchy
+const root = d3.hierarchy(RAW);
+root.x0 = 0; root.y0 = 0;
+
+// Collapse below depth 2 by default
+root.each(d => {
+  if(d.depth > 2 && d.children){
+    d._children = d.children;
+    d.children = null;
+  }
+});
+
+const treeLayout = d3.tree().nodeSize([52, 180]);
+
+let nodeId = 0;
+
+function update(source){
+  treeLayout(root);
+
+  const nodes = root.descendants();
+  const links = root.links();
+
+  // ── LINKS
+  const link = g.selectAll(".link").data(links, d => d.target.id);
+
+  link.enter().append("path").attr("class","link")
+    .attr("d", d => diagonal({x: source.x0, y: source.y0}, {x: source.x0, y: source.y0}))
+    .merge(link)
+    .transition().duration(350)
+    .attr("d", d => diagonal(d.source, d.target));
+
+  link.exit().transition().duration(350)
+    .attr("d", d => diagonal({x: source.x, y: source.y}, {x: source.x, y: source.y}))
+    .remove();
+
+  // ── NODES
+  const node = g.selectAll(".node").data(nodes, d => d.id || (d.id = ++nodeId));
+
+  const nodeEnter = node.enter().append("g")
+    .attr("class", d => {
+      let cls = "node";
+      if(d.data.gender === "m") cls += " male";
+      else if(d.data.gender === "f") cls += " female";
+      else cls += " unknown";
+      if(d._children) cls += " collapsed";
+      return cls;
+    })
+    .attr("transform", `translate(${source.y0},${source.x0})`)
+    .style("opacity", 0)
+    .on("click", (e, d) => { toggle(d); update(d); showPanel(d); e.stopPropagation(); })
+    .on("mouseover", (e, d) => showTooltip(e, d))
+    .on("mouseout", () => hideTooltip());
+
+  // Root gets decorative rings
+  nodeEnter.filter(d => d.depth === 0).each(function(){
+    d3.select(this).insert("circle","circle").attr("class","root-ring").attr("r", 22);
+    d3.select(this).insert("circle","circle").attr("class","root-ring").attr("r", 28);
+  });
+
+  nodeEnter.append("circle")
+    .attr("r", d => d.depth === 0 ? 16 : d._children ? 9 : 7);
+
+  // Collapse/expand indicator
+  nodeEnter.filter(d => d._children || d.children).append("text")
+    .attr("class","collapse-icon")
+    .attr("dy", "0.35em")
+    .attr("x", 0)
+    .attr("text-anchor","middle")
+    .style("font-size","8px")
+    .style("fill","rgba(255,255,255,0.6)")
+    .style("pointer-events","none")
+    .text(d => d._children ? "+" : "");
+
+  // Name label
+  nodeEnter.append("text")
+    .attr("dy","0.35em")
+    .attr("x", d => (d.children || d._children) ? -14 : 12)
+    .attr("text-anchor", d => (d.children || d._children) ? "end" : "start")
+    .style("font-size", d => d.depth === 0 ? "13px" : "10px")
+    .style("font-family", d => d.depth === 0 ? "'Cinzel',serif" : "'EB Garamond',serif")
+    .style("fill", d => d.depth === 0 ? "var(--gold-bright)" : "var(--parchment)")
+    .text(d => d.data.name);
+
+  const nodeUpdate = nodeEnter.merge(node);
+
+  nodeUpdate.transition().duration(350)
+    .attr("transform", d => `translate(${d.y},${d.x})`)
+    .style("opacity", 1)
+    .attr("class", d => {
+      let cls = "node";
+      if(d.data.gender === "m") cls += " male";
+      else if(d.data.gender === "f") cls += " female";
+      else cls += " unknown";
+      if(d._children) cls += " collapsed";
+      return cls;
+    });
+
+  nodeUpdate.select("circle")
+    .attr("r", d => d.depth === 0 ? 16 : (d._children || d.children) ? 9 : 7);
+
+  nodeUpdate.select(".collapse-icon")
+    .text(d => d._children ? "+" : (d.children && d.depth > 0 ? "−" : ""));
+
+  node.exit().transition().duration(350)
+    .attr("transform", `translate(${source.y},${source.x})`)
+    .style("opacity", 0)
+    .remove();
+
+  nodes.forEach(d => { d.x0 = d.x; d.y0 = d.y; });
+}
+
+function diagonal(s, t){
+  return `M ${s.y} ${s.x}
+          C ${(s.y + t.y)/2} ${s.x},
+            ${(s.y + t.y)/2} ${t.x},
+            ${t.y} ${t.x}`;
+}
+
+function toggle(d){
+  if(d.children){ d._children = d.children; d.children = null; }
+  else if(d._children){ d.children = d._children; d._children = null; }
+}
+
+// Initial render
+update(root);
+
+// Fit to screen on load
+setTimeout(() => fitTree(), 100);
+
+function fitTree(){
+  const w = container.clientWidth;
+  const h = container.clientHeight;
+  const bounds = g.node().getBBox();
+  if(!bounds.width) return;
+  const scale = Math.min(0.9, Math.min(w / bounds.width, h / bounds.height)) * 0.85;
+  const tx = w/2 - scale*(bounds.x + bounds.width/2);
+  const ty = h/2 - scale*(bounds.y + bounds.height/2);
+  svg.transition().duration(600)
+    .call(zoom.transform, d3.zoomIdentity.translate(tx, ty).scale(scale));
+}
+
+// ── INFO PANEL
+function showPanel(d){
+  const panel = document.getElementById("info-panel");
+  document.getElementById("panel-name").textContent = d.data.name;
+  const g = d.data.gender;
+  document.getElementById("panel-gender").textContent =
+    g === "m" ? "Male" : g === "f" ? "Female" : "Gender unspecified";
+  document.getElementById("panel-note").textContent = d.data.note || "";
+  document.getElementById("panel-note").style.display = d.data.note ? "block" : "none";
+
+  const kids = (d.children || d._children || []);
+  const pchildren = document.getElementById("panel-children");
+  if(kids.length > 0){
+    pchildren.innerHTML = `<strong>Children (${kids.length})</strong>` +
+      kids.map(c => `<div style="padding:1px 0;opacity:0.85">• ${c.data.name}</div>`).join("");
+    pchildren.style.display = "block";
+  } else { pchildren.style.display = "none"; }
+
+  panel.classList.add("visible");
+}
+
+document.getElementById("close-panel").onclick = () =>
+  document.getElementById("info-panel").classList.remove("visible");
+svg.on("click", () => document.getElementById("info-panel").classList.remove("visible"));
+
+// ── TOOLTIP
+const tooltip = document.getElementById("tooltip");
+function showTooltip(e, d){
+  if(d.data.note){
+    tooltip.textContent = d.data.note;
+    tooltip.style.display = "block";
+    tooltip.style.left = (e.clientX + 14) + "px";
+    tooltip.style.top = (e.clientY - 10) + "px";
+  }
+}
+function hideTooltip(){ tooltip.style.display = "none"; }
+
+// ── ZOOM BUTTONS
+document.getElementById("zoom-in").onclick = () =>
+  svg.transition().duration(250).call(zoom.scaleBy, 1.4);
+document.getElementById("zoom-out").onclick = () =>
+  svg.transition().duration(250).call(zoom.scaleBy, 0.7);
+document.getElementById("zoom-fit").onclick = fitTree;
+document.getElementById("reset-view").onclick = fitTree;
+
+// ── EXPAND / COLLAPSE ALL
+document.getElementById("expand-all").onclick = () => {
+  root.each(d => { if(d._children){ d.children = d._children; d._children = null; } });
+  update(root);
+  setTimeout(fitTree, 400);
+};
+document.getElementById("collapse-all").onclick = () => {
+  root.each(d => {
+    if(d.depth > 0 && d.children){ d._children = d.children; d.children = null; }
+  });
+  update(root);
+  setTimeout(fitTree, 400);
+};
+
+// ── SEARCH
+const searchInput = document.getElementById("search-input");
+let searchTimeout;
+
+searchInput.addEventListener("input", () => {
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(() => {
+    const q = searchInput.value.trim().toLowerCase();
+    g.selectAll(".node").classed("search-match", false).classed("dimmed", false);
+    g.selectAll(".link").classed("dimmed", false);
+
+    if(!q) return;
+
+    // First expand all to make nodes visible
+    root.each(d => { if(d._children){ d.children = d._children; d._children = null; } });
+    update(root);
+
+    setTimeout(() => {
+      const matches = [];
+      g.selectAll(".node").each(function(d){
+        if(d.data.name.toLowerCase().includes(q)){
+          d3.select(this).classed("search-match", true);
+          matches.push(d);
+        } else {
+          d3.select(this).classed("dimmed", true);
+        }
+      });
+      g.selectAll(".link").classed("dimmed", true);
+
+      // Pan to first match
+      if(matches.length > 0){
+        const m = matches[0];
+        const w = container.clientWidth, h = container.clientHeight;
+        const scale = 1.2;
+        svg.transition().duration(500)
+          .call(zoom.transform, d3.zoomIdentity
+            .translate(w/2 - scale*m.y, h/2 - scale*m.x)
+            .scale(scale));
+      }
+    }, 380);
+  }, 300);
+});
+
+searchInput.addEventListener("keydown", e => {
+  if(e.key === "Escape"){
+    searchInput.value = "";
+    g.selectAll(".node").classed("search-match", false).classed("dimmed", false);
+    g.selectAll(".link").classed("dimmed", false);
+  }
+});
+</script>
+</body>
+</html>
+
